@@ -58,9 +58,36 @@ el.innerHTML=v.count_unique?'이 특기를 본 사람 <b></b>명':'이 특기 �
 """
 
 
-def main():
+def load_status():
+    hist = DATA / 'status_live.json'
+    if hist.is_file():
+        live = json.loads(hist.read_text(encoding='utf-8'))
+    else:
+        seed = json.loads((DATA / 'status_seed.json').read_text(encoding='utf-8'))
+        rows = [dict(m=s['month'], c=s['code'], u=s['unit'], n=s['name'], p=s['plan'], a=s['applicants'], r=s.get('displayRate') or '',
+                     cy=s['cycle'], s=s['applyStart'], e=s['applyEnd'], pr=3, f='2026-11-29') for s in seed if s['priority'] == 3]
+        live = dict(updatedAt='2026-11-29T12:00+09:00', rows=rows)
+
     live_site = OUT / 'data' / 'status_live.json'
-    keep_live = live_site.read_bytes() if live_site.is_file() else None   # 수집기가 방금 만든 사이트용 파일은 보존
+    if live_site.is_file():
+        collected = json.loads(live_site.read_text(encoding='utf-8'))
+        if collected.get('updatedAt') == live['updatedAt'] and 'checkedAt' in collected:
+            live.update(checkedAt=collected['checkedAt'], apiRows=collected['apiRows'])
+
+    rows = {(r['m'], r['c'], r['u']): r for r in live['rows']}
+    for row in json.loads((DATA / 'status_backfill.json').read_text(encoding='utf-8')):
+        key = (row['m'], row['c'], row['u'])
+        official = rows.get(key)
+        # Blog counts take precedence for the same recruitment. The archived site fills gaps.
+        if official is None or (row['pr'] == 2 and row['cy'] == official['cy'] and row['s'] == official['s']):
+            rows[key] = row
+    live['rows'] = [rows[key] for key in sorted(rows)]
+    live['source'] = '병무청 접수현황 API 및 과거 공개 집계 자료. 행별 출처는 ref 참조.'
+    return live
+
+
+def main():
+    live = load_status()
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / 'data').mkdir(parents=True)
@@ -71,17 +98,7 @@ def main():
     verify = json.loads((DATA / 'verify.json').read_text(encoding='utf-8'))
     reviews = json.loads((DATA / 'reviews.json').read_text(encoding='utf-8'))
     duties = json.loads((DATA / 'duties.json').read_text(encoding='utf-8'))
-    if keep_live is None:   # 수집 없이 빌드만 할 때: 저장소 이력 → 시드 순
-        hist = DATA / 'status_live.json'
-        if hist.is_file():
-            keep_live = hist.read_bytes()
-        else:
-            seed = json.loads((DATA / 'status_seed.json').read_text(encoding='utf-8'))
-            rows = [dict(m=s['month'], c=s['code'], u=s['unit'], n=s['name'], p=s['plan'], a=s['applicants'], r=s.get('displayRate') or '',
-                         cy=s['cycle'], s=s['applyStart'], e=s['applyEnd'], pr=3, f='2026-11-29') for s in seed]
-            keep_live = json.dumps(dict(updatedAt='2026-11-29T12:00+09:00', rows=rows), ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-    live = json.loads(keep_live)
-    (OUT / 'data' / 'status_live.json').write_bytes(keep_live)
+    (OUT / 'data' / 'status_live.json').write_text(json.dumps(live, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     for f in ['cutoffs.json', 'profile.json']:
         shutil.copyfile(DATA / f, OUT / 'data' / f)
 

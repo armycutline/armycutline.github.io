@@ -9,12 +9,12 @@ const monthLabel=m=>`${m.slice(0,4)}년 ${+m.slice(5)}월`;
 const getJSON=async url=>{const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw new Error(url+' '+r.status);return r.json()};
 /* 실시간 경쟁률: /api/status (15분마다 수집) → 실패하면 배포 시점 스냅샷 */
 const todayKST=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
-const URLS={3:'https://www.data.go.kr/data/15031295/openapi.do'};
+const OFFICIAL_STATUS_URL='https://www.data.go.kr/data/15031295/openapi.do';
 function useStatus(live){
   const today=todayKST();
   D.statuses=live.rows.map(r=>({month:r.m,code:r.c,unit:r.u,name:r.n,plan:r.p,applicants:r.a,displayRate:r.r||'',cycle:r.cy,applyStart:r.s,applyEnd:r.e,priority:r.pr,
-    source:'병무청 군지원 접수현황 API',url:URLS[3],
-    sourceGrade:`공식 API · ${r.f||live.updatedAt.slice(0,10)} 수집`,live:r.s<=today&&today<=r.e}));
+    source:r.pr===2?'입영도우미 블로그':r.pr===1?'꿀빨자닷컴':'병무청 군지원 접수현황 API',url:r.ref||OFFICIAL_STATUS_URL,
+    sourceGrade:r.ref?'과거 공개 집계 · 마감 기준 미확인':`공식 API · ${r.f||live.updatedAt.slice(0,10)} 수집`,live:r.s<=today&&today<=r.e}));
   for(const r of D.statuses)if(!D.names[r.code])D.names[r.code]=r.name;
   D.today=live.updatedAt.slice(0,10);
   const t=new Date(live.updatedAt);$('liveStamp').textContent=`${t.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} 갱신`;
@@ -248,7 +248,7 @@ function renderChart(months){
   const RH=104,RT=18,RB=20,rs=sts.map(s=>s&&s.plan>0?s.applicants/s.plan:null),maxR=Math.max(1,...rs.filter(v=>v!==null)),doneIdx=sts.map((s,i)=>s&&!s.live?i:-1).filter(i=>i>=0).pop();
   let r=`<svg class="chart" style="width:100%;min-width:${W}px" viewBox="0 0 ${W} ${RH}" role="img" aria-label="입영월별 경쟁률"><text class="tick" x="${L}" y="11">경쟁률 (1지망 접수 ÷ 계획인원)</text><line class="base" x1="${L}" x2="${W-R}" y1="${RH-RB}" y2="${RH-RB}"/>`;
   sts.forEach((s,i)=>{if(rs[i]===null)return;const h=Math.max(1.5,rs[i]/maxR*(RH-RT-RB-12)),cls=s.live?'livebar':i===doneIdx?'last':'';
-    r+=`<rect class="bar ${cls}" x="${x(i)-6}" y="${RH-RB-h}" width="12" height="${h}"><title>${monthLabel(months[i])} 입영 · 계획 ${fmt(s.plan)}명 · 접수 ${fmt(s.applicants)}명 · ${ratio(s)} : 1${s.live?' · 접수 진행 중':''}${s.priority===1?' · 제3자 집계':''}</title></rect><text class="bval" x="${x(i)}" y="${RH-RB-h-4}" text-anchor="middle">${rs[i].toFixed(1)}</text>`});
+    r+=`<rect class="bar ${cls}" x="${x(i)-6}" y="${RH-RB-h}" width="12" height="${h}"><title>${monthLabel(months[i])} 입영 · 계획 ${fmt(s.plan)}명 · 접수 ${fmt(s.applicants)}명 · ${ratio(s)} : 1${s.live?' · 접수 진행 중':''}${s.priority<3?' · 과거 공개 집계':''}</title></rect><text class="bval" x="${x(i)}" y="${RH-RB-h-4}" text-anchor="middle">${rs[i].toFixed(1)}</text>`});
   $('rateChart').innerHTML=r+'</svg>';
   const cs=$('chartScroll');if(cs.scrollWidth>cs.clientWidth+4)cs.scrollLeft=cs.scrollWidth;
 }

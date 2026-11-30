@@ -65,7 +65,7 @@ def head(title, desc, canonical, depth, ctx, extra=''):
 
 def foot(ctx, depth):
     up = '../' * depth
-    return (f'</main><footer class="wrap foot"><p>병무청 공식 서비스가 아니에요. 공공데이터포털 병무청 Open API와 병무청 공개 자료로 만든 비공식 참고 도구예요. '
+    return (f'</main><footer class="wrap foot"><p>병무청 공개 자료와 과거 공개 집계를 바탕으로 한 비공식 참고 도구예요. '
             f'지원 전에 <a href="https://mwpt.mma.go.kr" rel="noopener" target="_blank">병무청 누리집</a>에서 꼭 확인하세요. {ctx["analytics_note"]}</p>'
             f'<p><a href="{up}">처음으로</a> · <a href="{up}rank/">합격선 순위</a> · <a href="{e(ctx["repo"])}" rel="noopener" target="_blank">GitHub</a></p></footer></body></html>')
 
@@ -197,6 +197,8 @@ def spec_page(s, ctx, median6, top_certs, reviews, duty):
         for m in reversed(months):
             r, x = rmap.get(m), smap.get(m)
             ratio = f'{x["a"] / x["p"]:.2f}' if x and x['p'] else '—'
+            if x and x.get('ref'):
+                ratio += f' <a href="{e(x["ref"])}" title="과거 공개 집계 · 마감 기준 미확인">출처</a>'
             h.append(f'<tr><td>{month_label(m)}</td><td>{e((x or {}).get("cy") or (r or {}).get("cycle") or "—")}</td>'
                      f'<td class="n">{num(r["score"]) if r else "—"}</td><td class="n">{adjust(r) if r else "—"}</td>'
                      f'<td class="n">{format(x["p"], ",") if x else "—"}</td><td class="n">{format(x["a"], ",") if x else "—"}</td><td class="n">{ratio}</td></tr>')
