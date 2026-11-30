@@ -1,0 +1,19 @@
+# 빌드 결과 (Actions가 매번 새로 만듦)
+public/
+
+# 인증키·비밀값: 절대 커밋 금지
+*.local.txt
+.env
+.env.*
+*.key
+*.pem
+api_key*
+secrets*
+
+# 기타
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.taste-skill/
+.claude/

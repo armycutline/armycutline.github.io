@@ -1,0 +1,10 @@
+.service-reviews .review-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;margin-bottom:8px}
+.service-reviews .review-head h2{margin:0;color:var(--accent)}
+.service-reviews .review-count,.service-reviews .review-note{font-size:13px;color:var(--muted)}
+.service-reviews .review-note strong{color:var(--text)}
+.service-reviews .review-list{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.service-reviews .review-entry{padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:var(--panel);overflow-wrap:anywhere}
+.service-reviews .review-tag{display:inline-block;padding:1px 7px;border-radius:5px;background:var(--raised);color:var(--accent);font-size:12px}
+.service-reviews .review-tone{margin-left:8px;color:var(--muted);font-size:12px}
+.service-reviews blockquote{margin:5px 0;color:var(--text);font-size:14px;word-break:keep-all}
+.service-reviews .review-source{font-size:12px;color:var(--muted)}

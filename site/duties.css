@@ -1,0 +1,12 @@
+.duty-overview{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.duty-heading{display:flex;align-items:baseline;justify-content:space-between;gap:4px 14px;flex-wrap:wrap}
+.duty-heading h2,.duty-guide h3{margin:0 0 5px;color:var(--accent);font-size:17px}
+.duty-heading a,.duty-source{font-size:12px}
+.duty-overview p{font-size:14px;line-height:1.6;word-break:keep-all}
+.duty-guide{margin-top:14px;padding:12px 0 0;border-top:1px solid var(--line)}
+.duty-guide dl{margin:0;font-size:13px}
+.duty-guide dt{margin:9px 0 2px;font-weight:700;color:var(--strong)}
+.duty-guide dd{margin:0;overflow-wrap:anywhere}
+.duty-guide ul{margin:0;padding-left:16px}
+.duty-guide li+li,.duty-fields p+p{margin-top:3px}
+.duty-source{margin-top:9px;color:var(--muted)}

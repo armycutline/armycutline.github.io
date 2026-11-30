@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+__CSP__
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+__SEOHEAD__
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="icon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>기행병 커트라인·실시간 경쟁률 | 육군 기술행정병 꿀보직 찾기</title>
+<link rel="preload" href="fonts/jua.woff" as="font" type="font/woff" crossorigin>
+<style>@font-face{font-family:"Jua";src:url(fonts/jua.woff) format("woff");font-display:swap}</style>
+<style>
+/* 터미널 배치 · 파스텔 다크 팔레트 · 글꼴: 주아(제목·숫자) + 맑은 고딕 계열(본문) */
+:root{
+  --bg:#1e1e2e;--panel:#181825;--raised:#24243a;--line:#313244;--line2:#262637;
+  --text:#cdd6f4;--muted:#9399b2;--strong:#f5f5ff;
+  --accent:#89dceb;--data:#89dceb;--raw:#6c7086;--me:#fab387;--ok:#a6e3a1;--bad:#f38ba8;--warn:#f9e2af;
+  --sel:#2a2b3d;--selInk:#f5c2e7;--score:#fab387;
+  --ok-bg:#25382f;--bad-bg:#3d2433;
+  --cute:"Jua",var(--body);
+  --body:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  --side:240px;--rail:330px;--top:44px;
+  font-family:var(--body);font-size:14px;color:var(--text);background:var(--bg);color-scheme:dark;accent-color:var(--accent);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;line-height:1.55;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+::selection{background:#45475a}
+*{scrollbar-color:#45475a transparent;scrollbar-width:thin}
+h1,h2,h3,h4{margin:0;font-family:var(--cute);font-weight:400}
+p{margin:0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;height:32px;padding:0 10px;transition:border-color .15s}
+textarea{height:auto;padding:7px 10px;resize:vertical}
+input:hover,select:hover,textarea:hover{border-color:#45475a}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #89dceb22}
+input::placeholder,textarea::placeholder{color:#6c7086}
+select option{background:var(--panel)}
+.btn{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--raised);font-family:var(--cute);font-size:14px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:#585b70;background:#2c2c44}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#11111b}
+.btn.primary:hover{background:#a5e6f0}
+
+/* top bar */
+.topbar{position:fixed;inset:0 0 auto 0;height:var(--top);display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line);z-index:20}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--cute);font-size:17px;color:var(--strong);white-space:nowrap}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--selInk);box-shadow:0 0 0 3px #f5c2e722}
+.top-search{position:relative;width:min(460px,40vw);margin-left:24px}
+.top-search input{width:100%;padding-left:30px;background:var(--bg)}
+.top-search span{position:absolute;left:11px;top:6px;color:#6c7086}
+.top-search kbd{position:absolute;right:8px;top:7px;font:12px/18px var(--body);color:var(--muted);background:var(--raised);border-radius:4px;padding:0 6px}
+.zoom{margin-left:auto;display:flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px}
+.zbtn,.zval{all:unset;box-sizing:border-box;cursor:pointer;height:26px;display:grid;place-items:center;border-radius:6px;color:var(--text);transition:background .15s}
+.zbtn{width:26px;font-family:var(--cute);font-size:17px}.zval{min-width:50px;padding:0 4px;font-family:var(--cute);font-size:13.5px;color:var(--selInk)}
+.zbtn:hover,.zval:hover{background:var(--raised)}.zbtn:disabled{opacity:.35;cursor:default;background:none}
+.zbtn:focus-visible,.zval:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.stamp{font-size:12px;color:var(--muted);white-space:nowrap}
+.menu-btn{display:none}
+.toplink{font-family:var(--cute);font-size:14px;color:var(--selInk);white-space:nowrap;padding:4px 10px;border-radius:8px;border:1px solid var(--line)}
+.toplink:hover{background:var(--raised);text-decoration:none}
+.views{font-size:12px;color:var(--muted);margin-top:2px}.views b{font-family:var(--cute);font-weight:400;color:var(--selInk);font-size:13px}
+
+/* shell */
+.shell{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--rail);padding-top:var(--top);min-height:calc(100vh / var(--z,1))}
+.sidebar{position:sticky;top:var(--top);height:calc(100vh / var(--z,1) - var(--top));overflow:auto;background:var(--panel);border-right:1px solid var(--line);padding:12px 10px 20px}
+.side-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:2px 6px 8px}
+.side-search{display:none;margin-bottom:8px}.side-search input{width:100%}
+.spec-list{list-style:none;margin:0;padding:0}
+.spec-list button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;height:28px;padding:0 8px;border-radius:6px;cursor:pointer;font-size:13.5px;color:var(--text)}
+.spec-list button:hover{background:var(--raised)}
+.spec-list button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.spec-list button[aria-current=true]{background:var(--sel);color:var(--selInk);box-shadow:inset 3px 0 0 var(--selInk)}
+.spec-code{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.spec-list .spec-label{display:flex;align-items:baseline;gap:5px;min-width:0}
+.spec-list .spec-code{flex-shrink:0}
+.spec-list button[aria-current=true] .spec-code{color:inherit}
+.spec-list .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spec-list .c{font-family:var(--cute);font-size:13px;color:var(--muted)}
+.spec-list button[aria-current=true] .c{color:var(--selInk)}
+.spec-list .empty{padding:10px 8px;font-size:13px;color:var(--muted)}
+
+main{padding:18px 22px 40px;min-width:0}
+.rail{position:sticky;top:var(--top);height:calc(100vh / var(--z,1) - var(--top));overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:16px 16px 24px}
+
+/* start screen */
+.welcome{grid-column:2/-1;width:100%;max-width:1120px;justify-self:center;padding-top:28px}
+.welcome-hero,.welcome-card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.welcome-hero{padding:clamp(18px,4vw,38px)}
+.welcome h1{font-size:clamp(27px,4vw,42px);line-height:1.18;color:var(--strong)}
+.welcome h2{font-size:20px;color:var(--strong)}
+.welcome-lead{margin:8px 0 16px;color:var(--text);font-size:15px}
+.welcome-actions,.tutorial-actions{display:flex;flex-wrap:wrap;gap:8px}
+.tutorial{width:min(440px,calc(100% - 28px));max-height:calc(100% - 28px);margin:auto;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 16px 56px #11111b88}
+.tutorial::backdrop{background:#11111bbd}
+.tutorial h2{font-size:25px;line-height:1.25}
+.tutorial-copy{margin:10px 0 18px;word-break:keep-all}
+.tutorial-actions{justify-content:flex-end}
+.tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:transparent;color:var(--strong);cursor:pointer}
+.tour::backdrop{background:transparent}
+.tour-focus{position:absolute;border:2px solid var(--selInk);border-radius:9px;box-shadow:0 0 0 160vmax #11111bb0,inset 0 0 10px #f5c2e73d;pointer-events:none}
+.tour-arrow{position:absolute;transform:translateX(-50%);color:var(--selInk);font:700 29px/1 var(--body);text-shadow:0 0 12px #f5c2e766;pointer-events:none}
+.tour-card{position:absolute;width:min(350px,calc(100% - 24px));padding:12px 14px;background:var(--panel);border:1px solid var(--selInk);border-radius:12px;box-shadow:0 8px 28px #11111b96}
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.tour-step{color:var(--selInk);font-size:12px}
+.tour-skip{height:26px;padding:0 8px;font-size:12px}
+.tour-card h2{font-size:20px;color:var(--strong);line-height:1.25}
+.tour-copy{margin-top:6px;color:var(--text);font-size:13px;line-height:1.55;word-break:keep-all}
+.tour-next{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);max-width:calc(100% - 20px);padding:3px 10px;border:0;background:transparent;color:white;font:700 37px/1.2 var(--body);white-space:nowrap;text-shadow:0 2px 12px #11111b;cursor:pointer;opacity:.78;animation:tour-pulse 2.5s ease-in-out infinite}
+.tour-next small{display:block;margin-top:3px;font:400 14px/1.35 var(--body)}
+@media(max-width:680px){.tour-next{font-size:31px}}
+@media(max-width:480px){.tour-next{font-size:25px}}
+body:has(.tour[open]) :is(#dutyOverview,#chartScroll,#matrix,#h-mine,#gradeFilter){scroll-margin-top:calc(var(--top) + 12px)}
+@keyframes tour-pulse{0%,100%{opacity:.28}50%{opacity:.96}}
+.welcome-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 24px;margin:22px 0 0;padding:16px 0 0 20px;border-top:1px solid var(--line)}
+.welcome-steps li::marker{color:var(--accent);font-family:var(--cute)}
+.welcome-steps strong{display:block;font-size:17px;line-height:1.4;color:var(--strong)}
+.welcome-steps span{display:block;margin-top:4px;font-size:13px;line-height:1.6;color:var(--text);word-break:keep-all;overflow-wrap:anywhere}
+.welcome-grid{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px;margin-top:14px}
+.welcome-card{padding:18px;min-width:0}
+.welcome-card .blk-head{margin-bottom:0}
+.welcome-card .note{margin:3px 0 10px;color:var(--muted)}
+.welcome-rank,.open-specs{margin:0;padding:0;list-style:none}
+.welcome-rank li+li,.open-specs li+li{border-top:1px solid var(--line)}
+.welcome-rank a,.open-specs a{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 2px;color:var(--text)}
+.welcome-rank a:hover,.open-specs a:hover{color:var(--accent)}
+.welcome-rank .rank-number,.welcome-rank .rank-score{font-family:var(--cute);color:var(--accent)}
+.welcome-rank .rank-number{display:inline-block;min-width:2em}
+.welcome-rank .rank-score,.open-specs .open-count{white-space:nowrap}
+.rank-more{margin-top:10px}
+.rank-more summary{color:var(--accent);cursor:pointer}
+.rank-more .welcome-rank{max-height:360px;overflow:auto;margin-top:5px}
+.open-round{padding:10px 0 0;border-top:1px solid var(--line);margin-top:10px}
+.open-round summary{font-family:var(--cute);font-size:15px;color:var(--strong);cursor:pointer}
+.open-round summary small{display:block;margin:3px 0 0 16px;color:var(--muted);font-family:var(--body);font-size:13px}
+.open-specs{max-height:340px;overflow:auto;margin-top:8px}
+.open-specs small{display:block;color:var(--muted);font-size:12px}
+
+/* title + tick strip */
+.title-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.title-row h1{font-size:28px;color:var(--strong);letter-spacing:-.01em}
+.title-row h1 .code{font-family:var(--body);font-size:14px;color:var(--muted);margin-left:10px;letter-spacing:0}
+.controls{display:flex;gap:8px;align-items:center}
+.controls .sel{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.finding{margin-top:6px;color:var(--muted);font-size:14.5px}
+.finding b{color:var(--strong);font-weight:400;font-family:var(--cute);font-size:15.5px}
+.finding .neg{color:var(--bad)}.finding .pos{color:var(--ok)}
+.tick{display:flex;flex-wrap:wrap;gap:6px 34px;margin:14px 0 4px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tick dt{font-size:12px;color:var(--muted)}
+.tick dd{margin:2px 0 0;font-family:var(--cute);font-size:30px;line-height:1.1;color:var(--strong)}
+.tick dd .u{font-size:14px;color:var(--muted);margin-left:2px}
+.tick dd small{display:block;font-family:var(--body);font-size:11.5px;color:var(--muted);margin-top:2px}
+.tick .me dd{color:var(--score)}.tick .good dd{color:var(--ok)}.tick .bad dd{color:var(--bad)}
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bad);margin-right:5px;vertical-align:1px;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+
+section.blk{margin-top:18px}
+.blk-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.blk-head h2{font-size:17px;color:var(--accent)}
+.blk-head .meta{font-size:12px;color:var(--muted)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;vertical-align:middle;margin-right:5px}
+.legend .ln{width:14px;height:2px;border-radius:2px}.legend .dash{width:14px;border-top:2px dashed var(--me)}
+.note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+
+/* charts */
+.chart{display:block;height:auto}
+.chart .grid-l{stroke:var(--line2)}.chart .base{stroke:var(--line)}
+.chart .tick{fill:var(--muted);font-size:11px;font-family:var(--body)}
+.chart .adj{stroke:var(--data);fill:none}.chart .raw{stroke:var(--raw);fill:none;opacity:.8}
+.chart .dot{fill:var(--data)}
+.chart .val{fill:var(--data);font-size:12px;font-family:var(--cute);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+.chart .me{stroke:var(--me);stroke-dasharray:5 4;stroke-width:1.5}
+.chart .me-l{fill:var(--me);font-size:12px;font-family:var(--cute)}
+.chart .bar{fill:#45475a}.chart .bar.last{fill:var(--selInk)}.chart .bar.livebar{fill:none;stroke:var(--selInk);stroke-dasharray:3 2}
+.chart .bval{fill:var(--muted);font-size:11px;font-family:var(--cute)}
+.chart .hit{fill:transparent}
+.chart-empty{padding:28px 0;color:var(--muted)}
+.scroll{overflow-x:auto}
+#rateChart{margin-top:8px}
+
+/* tables */
+table{width:100%;border-collapse:collapse}
+th,td{font-size:13px;padding:0 8px;height:32px;border-bottom:1px solid var(--line2);text-align:left}
+thead th{font-weight:400;color:var(--accent);font-family:var(--cute);font-size:13.5px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right}
+#matrix{table-layout:fixed;min-width:760px}
+#matrix col.y{width:50px}#matrix col.k{width:92px}
+#matrix thead th:nth-child(n+3){text-align:right}
+#matrix td{text-align:right;padding:0 6px;height:27px;border-bottom:0;color:var(--muted)}
+#matrix th.year{font-family:var(--cute);font-size:16px;font-weight:400;color:var(--selInk);vertical-align:top;padding-top:6px}
+#matrix th.kind{white-space:nowrap;font-weight:400;font-size:12px;color:var(--muted);height:27px;border-bottom:0}
+#matrix tr.first>*{border-top:1px solid var(--line)}
+#matrix tbody tr:first-child>*{border-top:0}
+#matrix .r-raw td{color:var(--text)}
+#matrix .r-adj td{color:var(--data);font-family:var(--cute);font-size:14px}
+#matrix td.miss{color:#45475a}
+#matrix td.livec{text-decoration:underline dotted var(--bad);text-underline-offset:4px}
+#matrix sup{font-size:9px;color:#7f849c;margin-left:1px}
+#matrix .r-me td{font-family:var(--cute);font-size:13px;padding:0 3px}
+#matrix .r-me span{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:0 4px}
+.above{background:var(--ok-bg);color:var(--ok)}
+.tied{background:#3a3424;color:var(--warn)}
+.below{background:var(--bad-bg);color:var(--bad)}
+details{margin-top:10px}
+details>summary{cursor:pointer;font-family:var(--cute);font-size:14.5px;color:var(--text);padding:4px 0}
+#sources td{white-space:nowrap;vertical-align:top;padding-top:6px;padding-bottom:6px;height:auto}
+#sources td small,#quals td small{display:block;color:var(--muted);font-size:11.5px}
+#sources a{display:block}
+
+/* quals */
+.quals-wrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:start}
+#quals th:nth-child(2),#quals th:nth-child(3),#quals td:nth-child(2),#quals td:nth-child(3){white-space:nowrap}
+.gfilter{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.gcol{display:grid;gap:4px;min-width:108px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);transition:opacity .15s}
+.gcol.off .gbtn,.gcol.off .rbtn{color:var(--muted)}
+.gbtn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 8px;border-radius:7px;font-family:var(--cute);font-size:14px;color:var(--muted);transition:background .15s,color .15s}
+.gbtn .n{font-family:var(--body);font-size:11.5px;color:inherit;opacity:.8}
+.gbtn[aria-pressed=true]{background:var(--sel);color:var(--selInk)}
+.gbtn:hover{background:var(--raised)}
+.gbtn[aria-pressed=true]:hover{background:#34354a}
+.rrow{display:flex;gap:4px}
+.rbtn{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;padding:2px 6px;border-radius:6px;border:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.rbtn b{font-family:var(--cute);font-weight:400;margin-left:3px}
+.rbtn:disabled{opacity:.35;cursor:default}
+.rbtn.d[aria-pressed=true]{background:var(--ok-bg);border-color:#4f7a5c;color:var(--ok)}
+.rbtn.i[aria-pressed=true]{background:#21384a;border-color:#3f6f86;color:var(--accent)}
+.rbtn:not(:disabled):hover{border-color:#585b70}
+.gbtn:focus-visible,.rbtn:focus-visible,.greset:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.greset{all:unset;cursor:pointer;align-self:center;font-size:12.5px;color:var(--muted);padding:4px 8px;border-radius:6px;border:1px dashed var(--line)}
+.greset:hover{color:var(--text);border-color:#585b70}
+.qual-tools{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.qual-tools input{width:260px}
+.qual-tools .count{font-size:12px;color:var(--muted)}
+.qual-empty{color:var(--muted);font-size:13px;padding-top:4px}
+.qual-pages{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+.qual-pages button:disabled{opacity:.45;cursor:default}
+#quals td{height:38px}
+#quals td:nth-child(4){font-family:var(--cute);font-size:15px;color:var(--strong);text-align:right}
+#quals tr.mine-row td:first-child{color:var(--ok)}
+.tag{display:inline-block;white-space:nowrap;font-size:11px;padding:0 6px;border-radius:5px;margin-left:6px;background:#3a3424;color:var(--warn)}
+.tag.own{background:var(--ok-bg);color:var(--ok)}
+.side-info h3{font-size:15px;color:var(--accent);margin-bottom:6px}
+.side-info table td{height:27px;font-size:12.5px}
+.side-info ul{margin:0;padding-left:16px;font-size:13px}
+.side-info ul li+li{margin-top:3px}
+.side-info>div+div{margin-top:18px}
+
+/* method */
+.method{columns:2 360px;column-gap:36px}
+.method section{break-inside:avoid;margin-bottom:14px}
+.method h3{font-size:15px;color:var(--selInk);margin-bottom:5px}
+.method p,.method li{font-size:13px;color:var(--text);line-height:1.65}
+.method ul{margin:0;padding-left:16px}
+.method li+li{margin-top:3px}
+.method strong{color:var(--strong);font-weight:400;font-family:var(--cute)}
+.foot{font-size:12px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--line2)}
+
+/* my score rail */
+.rail h2{font-size:18px;color:var(--selInk)}
+.rail .sub{font-size:12px;color:var(--muted);margin:2px 0 6px}
+.field{margin-top:12px}
+.field label,.field .lab{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.field input,.field select{width:100%}
+.help{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.5}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.row3 label{font-size:11.5px}
+.addrow{display:flex;gap:6px}.addrow input{flex:1;min-width:0}
+.hl-wrap{position:relative;background:var(--bg);border-radius:8px}
+.hl-wrap textarea,.hl{font:inherit;font-size:14px;line-height:1.75;padding:7px 10px;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:keep-all;width:100%}
+.hl-wrap textarea{position:relative;background:transparent;display:block;overflow-y:hidden}
+.hl{position:absolute;inset:0;border:1px solid transparent;color:transparent;pointer-events:none;overflow:hidden}
+.hl mark{color:transparent;border-radius:4px}
+.hl mark.ok{background:var(--ok-bg);box-shadow:inset 2px 0 0 var(--ok)}.hl mark.no{background:var(--bad-bg);box-shadow:inset 2px 0 0 var(--bad)}
+.legend-line{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:1px;font-size:11.5px;color:var(--muted)}
+.legend-line li{display:flex;align-items:center;gap:6px}
+.sw{flex:none;width:9px;height:9px;border-radius:3px}
+.sw.ok{background:var(--ok)}.sw.no{background:var(--bad)}.sw.unk{border:1px solid var(--muted)}
+.result{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.total{font-family:var(--cute);font-size:40px;line-height:1.05;color:var(--score)}
+.total .u{font-size:16px;color:var(--muted);margin-left:3px}
+.total.pending{font-size:17px;color:var(--muted)}
+.parts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.parts span{font-size:12px;background:var(--raised);border-radius:6px;padding:2px 8px}
+.parts b{font-family:var(--cute);font-weight:400;color:var(--strong)}
+.reasons{margin:10px 0 0;padding-left:16px;font-size:12px;color:var(--muted)}
+.reasons li+li{margin-top:2px}
+.actions{display:flex;gap:6px;margin-top:12px}
+.saved{font-size:12px;color:var(--ok);min-height:1em;margin-top:6px}
+
+#boot{position:fixed;inset:var(--top) 0 0 0;display:grid;place-content:center;gap:10px;color:var(--muted);text-align:center;font-family:var(--cute);font-size:16px}
+.sk{height:10px;width:260px;border-radius:5px;background:var(--raised);margin:auto}
+
+@media (max-width:1180px){
+  .shell{grid-template-columns:var(--side) minmax(0,1fr)}
+  .rail{position:static;height:auto;margin:18px 0 0;border:1px solid var(--line);border-radius:12px}
+  .rail .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+  .quals-wrap{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .welcome{grid-column:1}
+  .rail .grid2{grid-template-columns:1fr}
+  .menu-btn{display:inline-flex;align-items:center}
+  .top-search,.stamp{display:none}
+  .toplink{padding:3px 8px;font-size:13px}
+  .zoom{margin-left:auto}
+  .sidebar{display:none;position:fixed;inset:var(--top) 0 0 0;height:auto;z-index:30;border-right:0}
+  body.nav-open .sidebar{display:block}
+  .side-search{display:block}
+  main{padding:14px 14px 24px}
+  .title-row h1{font-size:24px}
+  .controls{width:100%;display:grid;grid-template-columns:1fr 1fr auto;align-items:end}
+  .controls .sel{flex-direction:column;align-items:stretch;gap:3px;min-width:0}.controls select{width:100%;min-width:0}
+  .tick{gap:8px 22px}.tick dd{font-size:26px}
+}
+@media (max-width:620px){
+  :root{--top:78px}
+  .topbar{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:4px 12px}
+  .topbar .menu-btn{grid-row:2;justify-self:start;height:28px}
+  .topbar .toplink{grid-row:2;grid-column:2;justify-self:end}
+  .topbar .zoom{grid-row:1;grid-column:2}
+  .welcome-grid,.welcome-steps{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+__REVIEW_CSS__
+__DUTY_CSS__
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" id="homeLink" href="#" aria-label="꿀보직 커트라인 처음으로"><span class="dot" aria-hidden="true"></span>꿀보직 커트라인</a>
+  <button class="btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="sidebar">특기 목록</button>
+  <div class="top-search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="특기 이름이나 코드로 찾기" autocomplete="off" aria-label="특기 검색" aria-controls="specList"><kbd>/</kbd></div>
+  <div class="zoom" role="group" aria-label="글씨 크기"><button type="button" class="zbtn" id="zoomOut" aria-label="글씨 작게">−</button><button type="button" class="zval" id="zoomVal" title="눌러서 100%로">100%</button><button type="button" class="zbtn" id="zoomIn" aria-label="글씨 크게">+</button></div>
+  <a class="toplink" href="rank/">합격선 순위</a>
+  <p class="stamp" id="stamp">합격선 __ROWS__건 · 경쟁률 <span id="liveStamp">불러오는 중</span></p>
+</header>
+
+<div id="boot"><p>자료를 펼치는 중이에요…</p><div class="sk"></div>__INTRO__</div>
+
+<div class="shell" id="app" hidden>
+  <nav class="sidebar" id="sidebar" aria-label="특기 목록">
+    <div class="side-head"><span>__SPECS__개 특기 · 숫자는 최근 합격선</span><span id="matchCount" aria-live="polite"></span></div>
+    <div class="side-search"><input id="searchMobile" type="search" placeholder="특기 찾기" aria-label="특기 검색"></div>
+    <ul class="spec-list" id="specList"></ul>
+  </nav>
+
+  <main class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+    <section class="welcome-hero">
+      <h1 id="welcomeTitle" tabindex="-1">특기를 검색하거나 고르세요</h1>
+      <p class="welcome-lead">육군 기술행정병 특기별 합격선과 경쟁률을 보고, 내 점수와 비교할 수 있어요.</p>
+      <div class="welcome-actions">
+        <button class="btn primary" id="startSearch" type="button">특기 찾아보기</button>
+        <button class="btn" id="showTutorial" type="button">튜토리얼 보기</button>
+      </div>
+      <ol class="welcome-steps">
+        <li><strong>특기 고르기</strong><span>이름이나 코드로 검색하거나 목록에서 선택하세요.</span></li>
+        <li><strong>내 점수 계산하기</strong><span>‘내 점수’에 자격증, 전공, 해당하는 가산점을 입력하세요.</span></li>
+        <li><strong>합격선과 비교하기</strong><span>그래프와 월별 표에서 내 점수와 최근 합격선을 비교하세요.</span></li>
+      </ol>
+      <dialog class="tutorial" id="tutorial" aria-labelledby="tutorialTitle" aria-describedby="tutorialCopy">
+        <h2 id="tutorialTitle">처음 이용하시나요?</h2>
+        <p class="tutorial-copy" id="tutorialCopy">포병측지를 예시로 특기 찾기부터 내 점수 비교까지 실제 화면을 보여 드려요.</p>
+        <div class="tutorial-actions">
+          <button class="btn" id="skipTutorial" type="button">건너뛰기</button>
+          <button class="btn primary" id="nextTutorial" type="button" autofocus>진행하기</button>
+        </div>
+      </dialog>
+    </section>
+    <div class="welcome-grid">
+      <section class="welcome-card" aria-labelledby="welcomeRankTitle">
+        <div class="blk-head"><h2 id="welcomeRankTitle">합격선 순위</h2><a href="rank/">순위표 열기</a></div>
+        <p class="note">최근 최대 6회 평균 보정 합격선이 높은 순<br>일반 배점 특기만 표시</p>
+        __RANK_PREVIEW__
+      </section>
+      <section class="welcome-card" aria-labelledby="openTitle">
+        <h2 id="openTitle">지금 접수 중인 모집</h2>
+        <p class="note" id="openUpdated"></p>
+        <div id="openRounds"></div>
+      </section>
+    </div>
+  </main>
+
+  <main id="detail" hidden>
+    <div class="title-row">
+      <div><h1 id="title" tabindex="-1"></h1><p class="views" id="views" hidden></p></div>
+      <div class="controls">
+        <div class="sel"><label for="unit">입영부대</label><select id="unit"></select></div>
+        <div class="sel"><label for="year">입영연도</label><select id="year"><option value="all">전체</option><option>2024</option><option>2025</option><option>2026</option><option>2027</option></select></div>
+        <button class="btn" id="csv" type="button">CSV 저장</button>
+      </div>
+    </div>
+    <p class="finding" id="subtitle"></p>
+    <section class="duty-overview" id="dutyOverview" aria-labelledby="h-duty-overview"></section>
+    <dl class="tick" id="facts"></dl>
+
+    <section class="blk" aria-labelledby="h-trend">
+      <div class="blk-head"><h2 id="h-trend">합격선 추이</h2><div class="legend"><span><i class="ln" style="background:var(--data)"></i>보정 점수</span><span><i class="ln" style="background:var(--raw)"></i>원점수</span><span id="meLegend" hidden><i class="dash"></i>내 점수</span></div></div>
+      <div class="scroll" id="chartScroll"><div id="chart"></div><div id="rateChart"></div></div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-monthly">
+      <div class="blk-head"><h2 id="h-monthly">월별 합격선 · 지원현황</h2><span class="meta" id="rowCount"></span></div>
+      <div class="scroll"><table id="matrix"><colgroup><col class="y"><col class="k"></colgroup><thead><tr><th>연도</th><th>구분</th><th>1월</th><th>2월</th><th>3월</th><th>4월</th><th>5월</th><th>6월</th><th>7월</th><th>8월</th><th>9월</th><th>10월</th><th>11월</th><th>12월</th></tr></thead><tbody id="matrixBody"></tbody></table></div>
+      <p class="note">— 미확보 · † 지원현황 없이 이전 공고 인원만 · 점선 밑줄 = 접수 진행 중(마감 전 변동) · 칸에 마우스를 올리면 회차·접수기간·출처가 보여요. 보정 점수는 과거 점수를 현재 배점으로 옮긴 추정이라 합격 보장 점수가 아니에요.</p>
+      <details><summary>월별 모집회차와 출처</summary>
+        <div class="scroll"><table id="sources"><thead><tr><th>입영월</th><th>회차</th><th class="n">원점수</th><th class="n">보정</th><th class="n">계획</th><th class="n">접수(1지망)</th><th class="n">경쟁률</th><th>출처·확인 수준</th></tr></thead><tbody id="sourceBody"></tbody></table></div>
+      </details>
+    </section>
+
+    <section class="blk service-reviews" id="serviceReviews" aria-labelledby="h-reviews"></section>
+
+    <section class="blk" id="qualifications" aria-labelledby="h-quals">
+      <div class="blk-head"><h2 id="h-quals">인정 자격증·전공과 배점</h2><span class="meta" id="qualMeta"></span></div>
+      <div class="qual-tools"><input id="qualSearch" type="search" placeholder="자격증·전공 이름으로 찾기" aria-label="인정 자격증·전공 검색"><span class="count" id="qualCount" aria-live="polite"></span></div>
+      <div class="gfilter" id="gradeFilter" role="group" aria-label="자격증 등급·전공·관련성으로 거르기"></div>
+      <div class="quals-wrap">
+        <div>
+          <p class="qual-empty" id="qualEmpty">자격증 등급이나 전공을 눌러 목록을 열 수 있어요.</p>
+          <div class="scroll" id="qualResults" style="max-height:460px;overflow-y:auto" hidden><table id="quals"><thead><tr><th>이름</th><th>등급·구분</th><th>관련성</th><th class="n">점수</th><th>근거</th></tr></thead><tbody id="qualRows"></tbody></table></div>
+          <div class="qual-pages" id="qualPages" aria-label="자격증·전공 결과 페이지" hidden><button class="btn" id="qualPrev" type="button">이전 결과</button><button class="btn" id="qualNext" type="button">다음 결과</button></div>
+        </div>
+        <div class="side-info">
+          <div>
+            <h3>학력 상태별 전공 배점</h3>
+            <div id="majorScores"></div>
+            <section class="duty-guide" id="dutyGuide" aria-labelledby="h-duty-guide"></section>
+          </div>
+          <div><h3>제출서류</h3><div id="docList"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk" id="method" aria-labelledby="h-method">
+      <div class="blk-head"><h2 id="h-method">자료 기준과 검증</h2><span class="meta">데이터 기준 __VDATE__ · 경쟁률은 15분마다 갱신</span></div>
+      <div class="method">
+        <section><h3>무엇을 보여주나</h3><p><strong>정기모집 1지망 1차 합격선</strong>이며 추가모집과 달라요. 모든 월은 <strong>입영월</strong> 기준이에요. 26-11회차는 2026년 11월이 아니라 2027년 2월 입영이에요. 동점자 중 불합격자가 있을 수 있어요.</p></section>
+        <section><h3>보정 점수 계산</h3><ul>
+          <li>2024년 1월~2025년 12월 입영: 출결 10 + 봉사/헌혈 축소 5(8→3) + 2자녀 축소 1(2→1) = <strong>16점 차감</strong></li>
+          <li>2026년 1~3월 입영(25-10~25-12회차): 출결 만점 10→5만 남아 <strong>5점 차감</strong></li>
+          <li>2026년 4월 입영(26-1회차, 2025-12-30 접수) 이후: 출결이 평가에서 빠져 <strong>차감 없음</strong></li>
+        </ul><p style="margin-top:6px">과거 합격자의 실제 가산점 구성, 가산점 상한 15→10, 경력·국가유공자·운전적성 가산점 축소, 동점자 순위는 알 수 없어 일괄 차감하지 않았어요.</p></section>
+        <section><h3>출처와 표시</h3><ul>
+          <li>합격선: 병무청 공식 CSV(2024-10-31·2025-11-05) → 병무청 누리집 <a href="https://www.mma.go.kr/board/boardList.do?gesipan_id=91&amp;mc=mma0003717" target="_blank" rel="noopener">지난회차 합격점수</a> → 병무청 공식 블로그 순으로 우선</li>
+          <li>접수현황: <a href="https://www.data.go.kr/data/15031295/openapi.do" target="_blank" rel="noopener">병무청 군지원 접수현황 API</a>를 15분마다 받아 쌓아요. API가 지난 회차를 더 이상 주지 않는 달(2026년 4~8월 일부)은 비어 있어요.</li>
+          <li>경쟁률 = 같은 조회행의 1지망 접수 ÷ 계획인원. 공고 인원(†, 병무청 모집계획 원표·재게시본)과 섞어 계산하지 않음</li>
+          <li>자격증 배점: 지원가능 정보 API의 등급·관련성 → 선발배점기준 API 점수. 운전 90/87점, 전계열·전문의무 20점은 <a href="https://www.mma.go.kr/contents.do?mc=mma0000387" target="_blank" rel="noopener">병무청 배점 기준</a></li>
+        </ul></section>
+        <section><h3>__VDATE__ 검증 결과</h3><ul id="verifyList">__VERIFY__</ul></section>
+        <section><h3>한계</h3><p>2026년 3월은 13개 특기만 합격선을 확보했어요. 미확보는 모집 없음이나 0점이 아니에요. 부대가 여러 곳이면 입영부대를 골라 비교하세요. 배점 API가 없는 특기는 인정 목록만 보여 주고, 원본에서 관련성·등급이 엇갈리는 기록은 점수를 확정하지 않아요.</p><p style="margin-top:6px"><a href="https://www.mma.go.kr/contents.do?mc=mma0003478" target="_blank" rel="noopener">2025년 하반기 변경 안내</a> · <a href="https://www.data.go.kr/data/15130030/fileData.do" target="_blank" rel="noopener">합격선 공개 데이터</a></p></section>
+      </div>
+      <p class="foot">__ANALYTICS_NOTE__문의·오류 제보: <a href="__REPO__/issues" target="_blank" rel="noopener">GitHub Issues</a>. 이 사이트는 병무청 공식 서비스가 아니에요. 공공데이터포털의 병무청 Open API(이용허락 제한 없음)와 병무청 공개 자료로 만든 비공식 참고 도구예요. 지원 전에 반드시 <a href="https://mwpt.mma.go.kr" target="_blank" rel="noopener">병무청 누리집</a>에서 확인하세요. 입력한 점수 정보는 서버로 보내지 않고 이 브라우저에만 저장돼요. 글꼴: 주아(SIL OFL 1.1).</p>
+    </section>
+  </main>
+
+  <aside class="rail" id="mine" aria-labelledby="h-mine" hidden>
+    <h2 id="h-mine">내 점수</h2>
+    <p class="sub">자격 50 + 전공 40 + 가산점 10</p>
+    <div class="grid2">
+      <div>
+        <div class="field">
+          <label for="myCerts">보유 자격증 (한 줄에 하나)</label>
+          <div class="hl-wrap"><div class="hl" id="certHL" aria-hidden="true"></div><textarea id="myCerts" rows="3" placeholder="공식 명칭으로 입력. 예: 컴퓨터활용능력2급" spellcheck="false" aria-describedby="certLegend"></textarea></div>
+          <ul class="legend-line" id="certLegend"><li><span class="sw ok"></span>초록: 이 특기에서 인정, 점수 반영</li><li><span class="sw no"></span>빨강: 공식 자격증이지만 이 특기에선 인정 안 됨</li><li><span class="sw unk"></span>색 없음: 공식 목록에 없는 이름 (오타·띄어쓰기 확인)</li></ul>
+        </div>
+        <div class="field"><label for="certSuggest">공식 자격명에서 찾아 추가</label><div class="addrow"><input id="certSuggest" list="allCertNames" placeholder="자격명 일부"><datalist id="allCertNames"></datalist><button class="btn" id="addCert" type="button">추가</button></div></div>
+        <div class="field" id="driverField" hidden><label for="myDriver">차량운전 분야 면허</label><select id="myDriver"><option value="">면허 조건 선택</option><option value="90">1종대형, 또는 1종특수+1종보통(수동) · 90점</option><option value="87">1종보통(수동) · 87점</option></select><p class="help">1종보통(자동)·2종은 인정되지 않아요.</p></div>
+      </div>
+      <div>
+        <div class="field"><label for="myMajor">지원서 전공명</label><input id="myMajor" list="allMajorNames"><datalist id="allMajorNames"></datalist></div>
+        <div class="field"><label for="myEducation">학제·학년·재학 상태</label><select id="myEducation"></select></div>
+        <div class="field"><span class="lab">가산점 (합계 최대 10)</span>
+          <div class="row3">
+            <div><label for="myVolunteer">봉사·헌혈 0–3</label><input id="myVolunteer" type="number" min="0" max="3" value="0"></div>
+            <div><label for="myChildren">다자녀</label><select id="myChildren"><option value="0">없음 0</option><option value="1">2자녀 1</option><option value="2">3자녀 2</option><option value="3">4자녀+ 3</option></select></div>
+            <div><label for="myOther">기타 0–10</label><input id="myOther" type="number" min="0" max="10" value="0"></div>
+          </div>
+          <p class="help">해당하는 가산점만 입력하세요. 기타는 추천특기 1, 경력 1–2, 국가유공자 자녀 3 등이에요.</p>
+        </div>
+      </div>
+    </div>
+    <div class="result">
+      <div class="total" id="myTotal" aria-live="polite"></div>
+      <div class="parts" id="myParts"></div>
+      <ul class="reasons" id="myReasons"></ul>
+      <div class="actions"><button class="btn primary" id="saveProfile" type="button">입력 저장</button><button class="btn" id="clearProfile" type="button">저장 삭제</button></div>
+      <p class="saved" id="saveMsg" aria-live="polite"></p>
+    </div>
+  </aside>
+</div>
+
+<dialog class="tour" id="tour" aria-labelledby="tourTitle" aria-describedby="tourCopy">
+  <div class="tour-focus" id="tourFocus" aria-hidden="true"></div>
+  <div class="tour-arrow" id="tourArrow" aria-hidden="true"></div>
+  <div class="tour-card" id="tourCard">
+    <div class="tour-top"><span class="tour-step" id="tourStep"></span><button class="btn tour-skip" id="tourSkip" type="button">건너뛰기</button></div>
+    <div aria-live="polite"><h2 id="tourTitle"></h2><p class="tour-copy" id="tourCopy"></p></div>
+  </div>
+  <button class="tour-next" id="tourNext" type="button" aria-label="다음 단계" autofocus>Touch to next<small>화면 아무 곳이나 눌러 다음 단계</small></button>
+</dialog>
+
+__REVIEWS__
+__DUTIES__
+<script src="app.js?v=__VER__" defer></script>
+</body>
+</html>

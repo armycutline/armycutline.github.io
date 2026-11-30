@@ -1,0 +1,45 @@
+/* 특기별·순위 정적 페이지용 (메인 화면과 같은 파스텔 다크 팔레트) */
+@font-face{font-family:"Jua";src:url(fonts/jua.woff) format("woff");font-display:swap}
+:root{--bg:#1e1e2e;--panel:#181825;--raised:#24243a;--line:#313244;--line2:#262637;--text:#cdd6f4;--muted:#9399b2;--strong:#f5f5ff;
+  --accent:#89dceb;--pink:#f5c2e7;--peach:#fab387;--ok:#a6e3a1;--bad:#f38ba8;
+  --cute:"Jua",var(--body);--body:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.65;font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-underline-offset:3px}
+h1,h2,h3{font-family:var(--cute);font-weight:400;color:var(--strong);margin:0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--cute);font-size:18px;color:var(--strong);text-decoration:none}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--pink)}
+.bar nav{display:flex;gap:6px}
+.bar nav a{font-family:var(--cute);font-size:14px;text-decoration:none;color:var(--pink);border:1px solid var(--line);border-radius:8px;padding:3px 10px}
+.bar nav a:hover{background:var(--raised)}
+.wrap{max-width:960px;margin:0 auto;padding:22px 20px}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 6px}
+h1{font-size:30px;line-height:1.25}
+h1 small{display:block;font-family:var(--body);font-size:14px;color:var(--muted);margin-top:4px}
+h2{font-size:20px;color:var(--accent);margin:30px 0 10px}
+h3{font-size:16px;color:var(--pink);margin:18px 0 4px}
+.lead{font-size:16px;margin:12px 0 0}.lead b,section p b{color:var(--strong);font-weight:400;font-family:var(--cute)}
+.views{font-size:13px;color:var(--muted);margin:6px 0 0}.views b{font-family:var(--cute);font-weight:400;color:var(--pink)}
+.tick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 0}
+.tick div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tick dt{font-size:12px;color:var(--muted)}
+.tick dd{margin:2px 0 0;font-family:var(--cute);font-size:30px;line-height:1.15;color:var(--strong)}
+.tick dd span{font-size:14px;color:var(--muted);margin-left:2px}
+.tick small{font-size:12px;color:var(--muted)}
+.cta{margin:18px 0 0}
+.btn{display:inline-block;background:var(--accent);color:#11111b;font-family:var(--cute);font-size:16px;text-decoration:none;padding:9px 18px;border-radius:10px}
+.btn:hover{background:#a5e6f0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line2);text-align:left;white-space:nowrap}
+th{font-family:var(--cute);font-weight:400;color:var(--accent);border-bottom:1px solid var(--line)}
+.n{text-align:right}
+td small{color:var(--muted);font-size:12px}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.certs{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.certs li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:baseline;padding:6px 10px;background:var(--panel);border-radius:8px}
+.certs em{font-style:normal;font-size:12px;color:var(--muted)}.certs b{font-family:var(--cute);font-weight:400;color:var(--ok);font-size:16px}
+.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:30px}
+.foot p{margin:6px 0}
+@media (max-width:700px){.tick{grid-template-columns:1fr 1fr}h1{font-size:25px}}
