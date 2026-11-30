@@ -78,8 +78,8 @@ def load_status():
     for row in json.loads((DATA / 'status_backfill.json').read_text(encoding='utf-8')):
         key = (row['m'], row['c'], row['u'])
         official = rows.get(key)
-        # Blog counts take precedence for the same recruitment. The archived site fills gaps.
-        if official is None or (row['pr'] == 2 and row['cy'] == official['cy'] and row['s'] == official['s']):
+        # 병무청 공식 API 값이 항상 우선. 과거 공개 집계(블로그·아카이브)는 공식 값이 없는 칸만 채운다.
+        if official is None:
             rows[key] = row
     live['rows'] = [rows[key] for key in sorted(rows)]
     live['source'] = '병무청 접수현황 API 및 과거 공개 집계 자료. 행별 출처는 ref 참조.'

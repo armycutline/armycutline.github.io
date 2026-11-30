@@ -2,6 +2,8 @@
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').normalize('NFKC').replace(/[\s.·/()_-]/g,'').toLowerCase();
+const CERT_PARTS=/([\n,]+)/;
+const enteredCerts=value=>value.split(CERT_PARTS).filter((_,index)=>index%2===0).map(name=>name.trim()).filter(Boolean);
 const fmt=n=>Number(n).toLocaleString('ko-KR');
 const ratio=s=>s&&s.plan>0?(s.applicants/s.plan).toFixed(2):null;
 const adjust=r=>r.score-(r.month<'2026-01'?16:r.month<'2026-04'?5:0);
@@ -266,7 +268,7 @@ function renderEducation(){
 }
 function renderQuals(){
   const s=A.scoring[selected],links=A.links[selected]||[],q=norm($('qualSearch').value);
-  const owned=$('myCerts').value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
+  const owned=enteredCerts($('myCerts').value);
   const myMajor=norm($('myMajor').value);
   const isOwned=t=>t[1]==='전공'?norm(t[0])===myMajor:owned.some(o=>eqLabel(t[0],o));
   const {open,majors}=renderGradeFilter(links);
@@ -363,12 +365,18 @@ function certStatus(name){
 }
 function paintCerts(){
   const ta=$('myCerts');
-  $('certHL').innerHTML=ta.value.split('\n').map(line=>{const name=line.trim();if(!name)return esc(line);const st=certStatus(name);return st?`<mark class="${st}">${esc(line)}</mark>`:esc(line)}).join('\n')+'\n ';
+  $('certHL').innerHTML=ta.value.split(CERT_PARTS).map((part,index)=>{
+    const name=part.trim();
+    const status=index%2===0&&name?certStatus(name):'';
+    if(!status)return esc(part);
+    const start=part.indexOf(name);
+    return `${esc(part.slice(0,start))}<mark class="${status}">${esc(name)}</mark>${esc(part.slice(start+name.length))}`;
+  }).join('')+'\n ';
   ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight+2,90)+'px';
 }
 function calculate(){
   paintCerts();renderQuals();
-  const s=A.scoring[selected],links=A.links[selected]||[],entered=$('myCerts').value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean),matches=[],unmatched=[],reason=[];
+  const s=A.scoring[selected],links=A.links[selected]||[],entered=enteredCerts($('myCerts').value),matches=[],unmatched=[],reason=[];
   for(const c of entered){const hit=links.filter(x=>A.terms[x[0]][1]!=='전공'&&eqLabel(A.terms[x[0]][0],c));if(hit.length)matches.push(...hit.map(x=>({name:c,score:x[1]})));else unmatched.push(c)}
   let cert=null,major=null;
   if(s){
@@ -507,12 +515,36 @@ function setupTutorial(){
   try{seen=localStorage.getItem('armyTutorialSeen')==='1'}catch{}
   if(!selected&&!seen)intro.showModal();
 }
+function setupSuggestions(inputId,listId,isMajor){
+  const input=$(inputId),list=$(listId),limit=25;
+  let entries;
+  const update=event=>{
+    if(event.isComposing)return;
+    const query=norm(input.value);
+    if(!query){list.replaceChildren();return}
+    entries??=[...new Set(A.terms.filter(t=>(t[1]==='전공')===isMajor).map(t=>t[0]))]
+      .sort((a,b)=>a.localeCompare(b,'ko')).map(name=>({name,key:norm(name)}));
+    const prefixes=[],others=[];
+    for(const {name,key} of entries){
+      if(key.startsWith(query)){
+        prefixes.push(name);
+        if(prefixes.length===limit)break;
+      }else if(others.length<limit&&key.includes(query))others.push(name);
+    }
+    list.replaceChildren(...prefixes.concat(others.slice(0,limit-prefixes.length)).map(name=>{
+      const option=document.createElement('option');
+      option.value=name;
+      return option;
+    }));
+  };
+  for(const type of ['input','compositionend','focus'])input.addEventListener(type,update);
+}
 async function boot(){
   const [cut,prof,live]=await Promise.all([getJSON('data/cutoffs.json?v=__VER__'),getJSON('data/profile.json?v=__VER__'),loadStatus()]);
   D=cut;A=prof;useStatus(live);
   index();
-  $('allCertNames').innerHTML=[...new Set(A.terms.filter(t=>t[1]!=='전공').map(t=>t[0]))].sort().map(s=>`<option value="${esc(s)}">`).join('');
-  $('allMajorNames').innerHTML=[...new Set(A.terms.filter(t=>t[1]==='전공').map(t=>t[0]))].sort().map(s=>`<option value="${esc(s)}">`).join('');
+  setupSuggestions('certSuggest','allCertNames',false);
+  setupSuggestions('myMajor','allMajorNames',true);
   try{
     const saved=JSON.parse(localStorage.getItem('armyProfile')||'null');
     for(const id of FIELDS){
@@ -571,7 +603,7 @@ async function boot(){
       $('qualResults').scrollTop=0;
     });
   }
-  $('addCert').addEventListener('click',()=>{const v=$('certSuggest').value.trim();if(!v)return;$('myCerts').value+=($('myCerts').value.trim()?'\n':'')+v;$('certSuggest').value='';calculate()});
+  $('addCert').addEventListener('click',()=>{const v=$('certSuggest').value.trim();if(!v)return;$('myCerts').value+=($('myCerts').value.trim()?'\n':'')+v;$('certSuggest').value='';$('allCertNames').replaceChildren();calculate()});
   $('saveProfile').addEventListener('click',()=>{try{localStorage.setItem('armyProfile',JSON.stringify(Object.fromEntries(FIELDS.map(id=>[id,id==='myEducation'?educationChoice:$(id).value]))));$('saveMsg').textContent='이 브라우저에 저장했습니다.'}catch{$('saveMsg').textContent='이 브라우저에서는 저장을 쓸 수 없습니다.'}});
   setInterval(async()=>{try{useStatus(await loadStatus());index();renderList();select(linkedCode())}catch(e){console.warn(e)}},15*60e3);
   $('clearProfile').addEventListener('click',()=>{
@@ -583,6 +615,8 @@ async function boot(){
       else field.value=field.defaultValue;
     }
     $('certSuggest').value='';
+    $('allCertNames').replaceChildren();
+    $('allMajorNames').replaceChildren();
     $('saveMsg').textContent='저장한 입력을 지웠습니다.';
     calculate();
   });
