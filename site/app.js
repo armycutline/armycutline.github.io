@@ -220,7 +220,8 @@ function renderSources(months){
   const list=months.filter(m=>getRow(m)||getStatus(m)||getQuota(m));
   $('sourceBody').innerHTML=list.map(m=>{const r=getRow(m),s=getStatus(m),q=getQuota(m);
     const src=[];
-    if(r)src.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener">점수: ${esc(r.source)}</a><small>${esc(r.grade)}</small>`);
+    if(r?.url)src.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener">점수: ${esc(r.source)}</a><small>${esc(r.grade)}</small>`);
+    else if(r?.grade)src.push(`<small>점수: ${esc(r.grade)}</small>`);
     if(s)src.push(`<a href="${esc(s.url)}" target="_blank" rel="noopener">지원현황: ${esc(s.source)}</a><small>${esc(s.sourceGrade)}</small>`);
     if(q)src.push(`<a href="${esc(q.quotaURL)}" target="_blank" rel="noopener">이전 공고 ${fmt(q.quota)}명</a><small>${esc(q.quotaGrade)}${s&&s.plan!==q.quota?' · 현재 계획인원과 다름':''}</small>`);
     return `<tr><td>${monthLabel(m)}</td><td>${esc(s?.cycle||r?.cycle||'—')}<small>${s?esc(s.applyStart+' ~ '+s.applyEnd):''}</small></td><td class="n">${r?r.score:'—'}</td><td class="n">${r?adjust(r):'—'}</td><td class="n">${s?fmt(s.plan):q?fmt(q.quota)+'†':'—'}</td><td class="n">${s?fmt(s.applicants):'—'}</td><td class="n">${s?ratio(s)+' : 1':'—'}<small>${s?.displayRate?'병무청 표기 '+esc(s.displayRate):''}</small></td><td>${src.join('')}</td></tr>`}).join('')||'<tr><td colspan="8">이 조건으로 확보한 기록이 없습니다.</td></tr>';
