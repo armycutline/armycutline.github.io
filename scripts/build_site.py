@@ -106,10 +106,14 @@ def main():
     css = (SITE / 'static.css').read_text(encoding='utf-8')
     review_css = (SITE / 'reviews.css').read_text(encoding='utf-8')
     duty_css = (SITE / 'duties.css').read_text(encoding='utf-8')
+    theme_css = (SITE / 'theme.css').read_text(encoding='utf-8')
+    theme_js = (SITE / 'theme.js').read_text(encoding='utf-8')
     css += '\n' + review_css + '\n' + duty_css
-    ver = hashlib.sha256((app + css + (DATA / 'cutoffs.json').read_text(encoding='utf-8')).encode()).hexdigest()[:10]
+    ver = hashlib.sha256((app + css + theme_css + theme_js + (DATA / 'cutoffs.json').read_text(encoding='utf-8')).encode()).hexdigest()[:10]
     (OUT / 'app.js').write_text(app.replace('__VER__', ver), encoding='utf-8')
     (OUT / 'static.css').write_text(css, encoding='utf-8')
+    (OUT / 'theme.css').write_text(theme_css, encoding='utf-8')
+    (OUT / 'theme.js').write_text(theme_js, encoding='utf-8')
     (OUT / 'views.js').write_text(VIEWS_JS, encoding='utf-8')
 
     today = datetime.now(KST).strftime('%Y-%m-%d')

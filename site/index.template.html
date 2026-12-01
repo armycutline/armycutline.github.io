@@ -6,20 +6,19 @@ __CSP__
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 __SEOHEAD__
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
+<script src="theme.js?v=__VER__"></script>
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="icon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>기행병 커트라인·실시간 경쟁률 | 육군 기술행정병 꿀보직 찾기</title>
-<link rel="preload" href="fonts/jua.woff" as="font" type="font/woff" crossorigin>
-<style>@font-face{font-family:"Jua";src:url(fonts/jua.woff) format("woff");font-display:swap}</style>
+<link rel="preload" href="fonts/poor-story.woff" as="font" type="font/woff" crossorigin>
 <style>
-/* 터미널 배치 · 파스텔 다크 팔레트 · 글꼴: 주아(제목·숫자) + 맑은 고딕 계열(본문) */
+/* 기본 배치와 본문 글꼴 */
 :root{
   --bg:#1e1e2e;--panel:#181825;--raised:#24243a;--line:#313244;--line2:#262637;
   --text:#cdd6f4;--muted:#9399b2;--strong:#f5f5ff;
   --accent:#89dceb;--data:#89dceb;--raw:#6c7086;--me:#fab387;--ok:#a6e3a1;--bad:#f38ba8;--warn:#f9e2af;
   --sel:#2a2b3d;--selInk:#f5c2e7;--score:#fab387;
   --ok-bg:#25382f;--bad-bg:#3d2433;
-  --cute:"Jua",var(--body);
   --body:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
   --side:240px;--rail:330px;--top:44px;
   font-family:var(--body);font-size:14px;color:var(--text);background:var(--bg);color-scheme:dark;accent-color:var(--accent);
@@ -116,11 +115,27 @@ main{padding:18px 22px 40px;min-width:0}
 @media(max-width:480px){.tour-next{font-size:25px}}
 body:has(.tour[open]) :is(#dutyOverview,#chartScroll,#matrix,#h-mine,#gradeFilter){scroll-margin-top:calc(var(--top) + 12px)}
 @keyframes tour-pulse{0%,100%{opacity:.28}50%{opacity:.96}}
-.welcome-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 24px;margin:22px 0 0;padding:16px 0 0 20px;border-top:1px solid var(--line)}
-.welcome-steps li::marker{color:var(--accent);font-family:var(--cute)}
-.welcome-steps strong{display:block;font-size:17px;line-height:1.4;color:var(--strong)}
-.welcome-steps span{display:block;margin-top:4px;font-size:13px;line-height:1.6;color:var(--text);word-break:keep-all;overflow-wrap:anywhere}
 .welcome-grid{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px;margin-top:14px}
+.finder-paths,.finder-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.finder-paths{margin:18px 0 12px}
+.finder-path{display:grid;align-content:center;gap:5px;min-width:0;height:auto;min-height:82px;padding:14px 16px;text-align:left;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+.finder-path strong{font-size:17px;color:var(--strong)}
+.finder-path span,.finder-score small{font-size:13px;color:var(--muted)}
+.finder-path[aria-expanded="true"]{border-color:var(--accent)}
+.finder-panel{margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:12px}
+.finder-fields label,.finder-tools label,.finder-field{display:grid;gap:4px;min-width:0;color:var(--text);font-size:13px}
+.finder-fields input,.finder-fields select,.finder-tools select{min-width:0;width:100%}
+.finder-fields textarea{resize:none}
+.finder-fields .is-known{border-color:var(--ok);color:var(--ok)}
+.finder-wide{grid-column:1/-1}
+.finder-tools{display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px;margin:12px 0}
+.finder-list{list-style:none;padding:0;margin:0;max-height:420px;overflow:auto}
+.finder-list li+li{border-top:1px solid var(--line)}
+.finder-result{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 4px;color:var(--text)}
+.finder-result>span{min-width:0;overflow-wrap:anywhere}
+.finder-result small{display:block}
+.finder-score{text-align:right;white-space:nowrap;color:var(--accent)}
+@media(max-width:540px){.finder-paths,.finder-fields{grid-template-columns:1fr}.finder-score{white-space:normal;min-width:54px}}
 .welcome-card{padding:18px;min-width:0}
 .welcome-card .blk-head{margin-bottom:0}
 .welcome-card .note{margin:3px 0 10px;color:var(--muted)}
@@ -324,12 +339,41 @@ details>summary{cursor:pointer;font-family:var(--cute);font-size:14.5px;color:va
   .topbar .menu-btn{grid-row:2;justify-self:start;height:28px}
   .topbar .toplink{grid-row:2;grid-column:2;justify-self:end}
   .topbar .zoom{grid-row:1;grid-column:2}
-  .welcome-grid,.welcome-steps{grid-template-columns:1fr}
+  .welcome-grid{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 __REVIEW_CSS__
 __DUTY_CSS__
+
+/* 합격선 사다리 + 아이콘 타일 + 추천 자격증 */
+.ladder-blk{margin-top:16px}
+.ladder{position:relative;display:flex;align-items:flex-end;gap:10px;height:230px;padding:26px 6px 0;border-bottom:1px solid var(--line)}
+.rung{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.rung .col{width:100%;max-width:84px;border-radius:7px 7px 0 0;background:var(--raised);position:relative;transition:height .25s ease}
+.rung.pass .col{background:var(--ok-bg)}.rung.fail .col{background:var(--bad-bg)}
+.rung .col b{position:absolute;top:-21px;left:0;right:0;text-align:center;font-family:var(--cute);font-weight:400;font-size:15px;color:var(--strong)}
+.rung .m{font-size:12px;color:var(--muted);padding:6px 0 4px}
+.meline{position:absolute;left:0;right:0;border-top:2px dashed var(--score);pointer-events:none}
+.meline span{position:absolute;right:0;top:-20px;font-family:var(--cute);font-size:13px;color:var(--score);background:var(--bg);padding:0 4px;border-radius:4px}
+.ladder-empty{padding:28px 0;color:var(--muted)}
+.tick.ltiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;border:0;padding:0;margin:14px 0 4px}
+.tick.ltiles>div{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.tick.ltiles svg.ti{width:30px;height:30px;flex:none;color:var(--muted)}
+.tick.ltiles .cut svg.ti{color:var(--data)}.tick.ltiles .me svg.ti{color:var(--me)}.tick.ltiles .bad svg.ti{color:var(--bad)}.tick.ltiles .good svg.ti{color:var(--ok)}
+.tick.ltiles dd{font-size:26px}.tick.ltiles .t{min-width:0}
+.recs{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.recs h3{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--selInk);margin:0 0 6px}
+.recs h3 svg{width:16px;height:16px}
+.recs ul{list-style:none;margin:0;padding:0}
+.recs li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.recs li small{grid-column:1;color:var(--muted);font-size:11.5px}
+.recs li b{grid-row:1/3;grid-column:2;align-self:center;font-family:var(--cute);font-weight:400;font-size:15px;color:var(--ok);white-space:nowrap}
+.recs li em{font-style:normal;font-size:11px;color:var(--ok);margin-left:4px}
+.recs .note{margin-top:6px}
+@media (max-width:1180px){.tick.ltiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){.ladder{gap:5px;height:200px}.rung .m{font-size:10.5px}.tick.ltiles{grid-template-columns:1fr 1fr}.tick.ltiles svg.ti{width:24px;height:24px}}
 </style>
+<link rel="stylesheet" href="theme.css?v=__VER__">
 </head>
 <body>
 <header class="topbar">
@@ -337,7 +381,7 @@ __DUTY_CSS__
   <button class="btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="sidebar">특기 목록</button>
   <div class="top-search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="특기 이름이나 코드로 찾기" autocomplete="off" aria-label="특기 검색" aria-controls="specList"><kbd>/</kbd></div>
   <div class="zoom" role="group" aria-label="글씨 크기"><button type="button" class="zbtn" id="zoomOut" aria-label="글씨 작게">−</button><button type="button" class="zval" id="zoomVal" title="눌러서 100%로">100%</button><button type="button" class="zbtn" id="zoomIn" aria-label="글씨 크게">+</button></div>
-  <a class="toplink" href="rank/">합격선 순위</a>
+  <div class="theme-actions"><button class="theme-toggle" type="button" data-theme-toggle>다크 모드</button><a class="toplink" href="rank/">합격선 순위</a></div>
   <p class="stamp" id="stamp">합격선 __ROWS__건 · 경쟁률 <span id="liveStamp">불러오는 중</span></p>
 </header>
 
@@ -352,17 +396,39 @@ __DUTY_CSS__
 
   <main class="welcome" id="welcome" aria-labelledby="welcomeTitle">
     <section class="welcome-hero">
-      <h1 id="welcomeTitle" tabindex="-1">특기를 검색하거나 고르세요</h1>
+      <h1 id="welcomeTitle" tabindex="-1">나에게 맞는 기술행정병 특기 찾기</h1>
       <p class="welcome-lead">육군 기술행정병 특기별 합격선과 경쟁률을 보고, 내 점수와 비교할 수 있어요.</p>
       <div class="welcome-actions">
-        <button class="btn primary" id="startSearch" type="button">특기 찾아보기</button>
+        <button class="btn" id="startSearch" type="button">특기 목록 검색</button>
         <button class="btn" id="showTutorial" type="button">튜토리얼 보기</button>
       </div>
-      <ol class="welcome-steps">
-        <li><strong>특기 고르기</strong><span>이름이나 코드로 검색하거나 목록에서 선택하세요.</span></li>
-        <li><strong>내 점수 계산하기</strong><span>‘내 점수’에 자격증, 전공, 해당하는 가산점을 입력하세요.</span></li>
-        <li><strong>합격선과 비교하기</strong><span>그래프와 월별 표에서 내 점수와 최근 합격선을 비교하세요.</span></li>
-      </ol>
+      <div class="finder-paths">
+        <button class="btn finder-path" type="button" id="openProfileFinder" aria-controls="profileFinder" aria-expanded="false"><strong>내 전공·자격증으로 특기 찾기</strong><span>인정되는 특기와 예상점수를 비교해요.</span></button>
+        <button class="btn finder-path" type="button" id="openSpecFinder" aria-controls="specFinder" aria-expanded="false"><strong>특기별 인정 자격증 찾기</strong><span>관심 특기를 골라 직접·간접 인정과 배점을 확인해요.</span></button>
+      </div>
+      <section class="finder-panel" id="profileFinder" aria-label="내 전공·자격증으로 특기 찾기" hidden>
+        <div class="finder-fields">
+          <label>지원서 전공명<input id="finderMajor" list="finderMajorNames" aria-describedby="finderInputHint"><datalist id="finderMajorNames"></datalist></label>
+          <label>학제·학년·재학 상태<select id="finderEducation"></select></label>
+          <div class="finder-field finder-wide"><label for="finderCerts">보유 자격증·면허</label><div class="hl-wrap"><div class="hl" id="finderCertHL" aria-hidden="true"></div><textarea id="finderCerts" rows="2" spellcheck="false" aria-describedby="finderInputHint" placeholder="쉼표 또는 줄바꿈으로 구분"></textarea></div></div>
+          <div class="finder-field"><label for="finderCertName">공식 자격명에서 찾아 추가</label><div class="addrow"><input id="finderCertName" list="finderCertNames" placeholder="자격명 일부" aria-describedby="finderInputHint"><datalist id="finderCertNames"></datalist><button class="btn" id="finderAddCert" type="button">추가</button></div></div>
+          <label>가산점 합계 (0~10점)<input id="finderBonus" type="number" min="0" max="10" value="0"></label>
+        </div>
+        <p class="help" id="finderInputHint">초록은 목록에 등록된 전공명·자격증명이에요.</p>
+        <div class="finder-tools"><button class="btn primary" id="findMatches" type="button">맞는 특기 보기</button></div>
+        <div id="finderResults" hidden>
+          <div class="finder-tools">
+            <label>인정 항목<select id="finderCredential"></select></label>
+            <label>관련성<select id="finderRelation"><option value="all">전체</option><option value="direct">직접 인정 포함</option><option value="indirect">간접만 인정</option></select></label>
+          </div>
+          <p class="note" id="finderCount" role="status"></p>
+          <p class="note">전공이나 자격증이 인정되는 특기예요. 모집 여부와 지원자격은 특기 상세에서 확인하세요.</p>
+          <ul class="finder-list" id="finderList"></ul>
+        </div>
+      </section>
+      <section class="finder-panel" id="specFinder" aria-label="특기별 인정 자격증 찾기" hidden>
+        <div class="finder-tools"><label>특기 선택<select id="finderSpec"></select></label><button class="btn primary" id="findSpecCerts" type="button">인정 자격증 보기</button></div>
+      </section>
       <dialog class="tutorial" id="tutorial" aria-labelledby="tutorialTitle" aria-describedby="tutorialCopy">
         <h2 id="tutorialTitle">처음 이용하시나요?</h2>
         <p class="tutorial-copy" id="tutorialCopy">포병측지를 예시로 특기 찾기부터 내 점수 비교까지 실제 화면을 보여 드려요.</p>
@@ -397,7 +463,16 @@ __DUTY_CSS__
     </div>
     <p class="finding" id="subtitle"></p>
     <section class="duty-overview" id="dutyOverview" aria-labelledby="h-duty-overview"></section>
-    <dl class="tick" id="facts"></dl>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-chevron" viewBox="0 0 24 24"><path d="M4 9l8-5 8 5v3l-8-5-8 5zM4 15l8-5 8 5v3l-8-5-8 5z" fill="currentColor"/></symbol>
+  <symbol id="ic-tag" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="7" r="1.4" fill="currentColor"/><path d="M9 12h6M9 15h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="ic-binoc" viewBox="0 0 24 24"><circle cx="7" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 11l2-6h3v4M19 11l-2-6h-3v4M10 14h4" stroke="currentColor" stroke-width="1.8" fill="none"/></symbol>
+  <symbol id="ic-flag" viewBox="0 0 24 24"><path d="M6 3v18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7 4h11l-2.5 4L18 12H7z" fill="currentColor"/></symbol>
+  <symbol id="ic-rifle" viewBox="0 0 24 24"><path d="M2 13h11l2-2h5v2h2v2h-4l-1 1h-3l-1 3H9l1-3H6l-1 2H3l1-3H2z" fill="currentColor"/><rect x="9" y="10" width="4" height="1.4" fill="currentColor"/></symbol>
+</svg>
+    <section class="blk ladder-blk" aria-labelledby="h-ladder"><div class="blk-head"><h2 id="h-ladder">최근 합격선과 내 점수</h2><span class="meta" id="ladderMeta">막대 = 입영월별 보정 합격선 · 점선 = 내 점수</span></div><div class="ladder" id="ladder"></div></section>
+    <dl class="tick ltiles" id="facts"></dl>
 
     <section class="blk" aria-labelledby="h-trend">
       <div class="blk-head"><h2 id="h-trend">합격선 추이</h2><div class="legend"><span><i class="ln" style="background:var(--data)"></i>보정 점수</span><span><i class="ln" style="background:var(--raw)"></i>원점수</span><span id="meLegend" hidden><i class="dash"></i>내 점수</span></div></div>
@@ -454,7 +529,7 @@ __DUTY_CSS__
         <section><h3>__VDATE__ 검증 결과</h3><ul id="verifyList">__VERIFY__</ul></section>
         <section><h3>한계</h3><p>2026년 3월은 13개 특기만 합격선을 확보했어요. 미확보는 모집 없음이나 0점이 아니에요. 부대가 여러 곳이면 입영부대를 골라 비교하세요. 배점 API가 없는 특기는 인정 목록만 보여 주고, 원본에서 관련성·등급이 엇갈리는 기록은 점수를 확정하지 않아요.</p><p style="margin-top:6px"><a href="https://www.mma.go.kr/contents.do?mc=mma0003478" target="_blank" rel="noopener">2025년 하반기 변경 안내</a> · <a href="https://www.data.go.kr/data/15130030/fileData.do" target="_blank" rel="noopener">합격선 공개 데이터</a></p></section>
       </div>
-      <p class="foot">__ANALYTICS_NOTE__문의·오류 제보: <a href="__REPO__/issues" target="_blank" rel="noopener">GitHub Issues</a>. 이 사이트는 병무청 공개 자료와 과거 공개 집계를 바탕으로 한 비공식 참고 도구예요. 지원 전에 반드시 <a href="https://mwpt.mma.go.kr" target="_blank" rel="noopener">병무청 누리집</a>에서 확인하세요. 입력한 점수 정보는 서버로 보내지 않고 이 브라우저에만 저장돼요. 글꼴: 주아(SIL OFL 1.1).</p>
+      <p class="foot">__ANALYTICS_NOTE__문의·오류 제보: <a href="__REPO__/issues" target="_blank" rel="noopener">GitHub Issues</a>. 이 사이트는 병무청 공개 자료와 과거 공개 집계를 바탕으로 한 비공식 참고 도구예요. 지원 전에 반드시 <a href="https://mwpt.mma.go.kr" target="_blank" rel="noopener">병무청 누리집</a>에서 확인하세요. 입력한 점수 정보는 서버로 보내지 않고 이 브라우저에만 저장돼요. 글꼴 <a href="fonts/OFL-PoorStory.txt">푸어 스토리 (SIL OFL 1.1)</a>.</p>
     </section>
   </main>
 
@@ -488,6 +563,7 @@ __DUTY_CSS__
       <div class="total" id="myTotal" aria-live="polite"></div>
       <div class="parts" id="myParts"></div>
       <ul class="reasons" id="myReasons"></ul>
+      <div class="recs" id="recCerts"></div>
       <div class="actions"><button class="btn primary" id="saveProfile" type="button">입력 저장</button><button class="btn" id="clearProfile" type="button">저장 삭제</button></div>
       <p class="saved" id="saveMsg" aria-live="polite"></p>
     </div>

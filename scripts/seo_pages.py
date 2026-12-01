@@ -57,10 +57,10 @@ def head(title, desc, canonical, depth, ctx, extra=''):
     return (f'<!doctype html><html lang="ko"><head><meta charset="utf-8">{ctx["csp"]}'
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title>'
             f'<meta name="description" content="{e(desc)}">{can}{og}{ctx["verify"]}'
-            f'<meta name="color-scheme" content="dark"><link rel="icon" href="{up}favicon.ico" sizes="48x48"><link rel="icon" href="{up}favicon.svg" type="image/svg+xml"><link rel="icon" href="{up}icon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="{up}icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png">'
-            f'<link rel="stylesheet" href="{up}static.css?v={ctx["ver"]}">{ctx["analytics"]}{extra}</head><body>'
+            f'<meta name="color-scheme" content="light dark"><script src="{up}theme.js?v={ctx["ver"]}"></script><link rel="icon" href="{up}favicon.ico" sizes="48x48"><link rel="icon" href="{up}favicon.svg" type="image/svg+xml"><link rel="icon" href="{up}icon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="{up}icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png">'
+            f'<link rel="stylesheet" href="{up}static.css?v={ctx["ver"]}"><link rel="stylesheet" href="{up}theme.css?v={ctx["ver"]}">{ctx["analytics"]}{extra}</head><body>'
             f'<header class="bar"><a class="brand" href="{up}"><span class="dot"></span>꿀보직 커트라인</a>'
-            f'<nav><a href="{up}rank/">합격선 순위</a><a href="{up}">특기 검색·점수 계산</a></nav></header><main class="wrap">')
+            f'<nav><button class="theme-toggle" type="button" data-theme-toggle>다크 모드</button><a href="{up}rank/">합격선 순위</a><a href="{up}">특기 검색·점수 계산</a></nav></header><main class="wrap">')
 
 
 def foot(ctx, depth):

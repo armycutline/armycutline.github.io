@@ -111,6 +111,10 @@ function fillUnits(){
   $('unit').innerHTML=us.map(u=>`<option>${esc(u)}</option>`).join('');
   if(us.includes(old))$('unit').value=old;
 }
+function goHome(){
+  if(location.hash)history.pushState(null,'',location.pathname+location.search);
+  select(null,true);
+}
 
 function renderOpenRounds(){
   const today=todayKST(),groups=new Map(),el=$('openRounds');
@@ -162,21 +166,56 @@ function facts(){
   const recent=rows.slice(-6).map(adjust);
   const d=last&&totalScore!==null?totalScore-adjust(last):null;
   const endDay=s=>`${+s.applyEnd.slice(5,7)}/${+s.applyEnd.slice(8)}`;
-  const item=(cls,dt,dd,small)=>`<div class="${cls}"><dt>${dt}</dt><dd>${dd}${small?`<small>${small}</small>`:''}</dd></div>`;
+  const ti=id=>`<svg class="ti" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
+  const item=(cls,icon,dt,dd,small)=>`<div class="${cls}">${ti(icon)}<div class="t"><dt>${dt}</dt><dd>${dd}${small?`<small>${small}</small>`:''}</dd></div></div>`;
   let h='';
-  h+=item('','최근 보정 합격선',last?`${adjust(last)}<span class="u">점</span>`:'—',last?`${monthLabel(last.month)} 입영${last.score!==adjust(last)?` · 원 ${last.score}`:''}`:'합격선 미확보');
-  h+=item('me','내 점수',totalScore===null?'—':`${totalScore}<span class="u">점</span>`,totalScore===null?'내 점수 칸에서 입력':'');
-  h+=item(d===null?'':d>=0?'good':'bad','차이',d===null?'—':`${d>0?'+':''}${d}`,d===null?'':d>=0?'최근 합격선 이상':'최근 합격선 미달');
-  h+=item('','최근 경쟁률',lastS?`${ratio(lastS)}<span class="u">:1</span>`:'—',lastS?`접수 ${fmt(lastS.applicants)} / 계획 ${fmt(lastS.plan)}`:'');
-  h+=item('','최근 6회',recent.length>1?`${Math.min(...recent)}–${Math.max(...recent)}`:'—',recent.length>1?'보정 합격선 범위':'');
-  h+=item('',`${live?'<span class="live" aria-hidden="true"></span>':''}접수 중`,live?`${fmt(live.applicants)}<span class="u">/${fmt(live.plan)}</span>`:'없음',live?`${monthLabel(live.month)} 입영 · ${endDay(live)} 마감`:`${esc(D.today)} 조회 기준`);
+  h+=item('cut','chevron','최근 합격선',last?`${adjust(last)}<span class="u">점</span>`:'—',last?`${monthLabel(last.month)} 입영`:'합격선 미확보');
+  h+=item('me','tag','내 점수',totalScore===null?'—':`${totalScore}<span class="u">점</span>`,totalScore===null?'내 점수 칸에서 입력':'');
+  h+=item(d===null?'':d>=0?'good':'bad','target','직전 컷트라인까지',d===null?'—':d>=0?'통과':`+${-d}<span class="u">점 필요</span>`,d===null?(last?`직전 ${adjust(last)}점 기준`:''):d>=0?`${d}점 여유 · 직전 ${adjust(last)}점`:`직전 ${adjust(last)}점 기준`);
+  h+=item('','binoc','최근 경쟁률',lastS?`${ratio(lastS)}<span class="u">:1</span>`:'—',lastS?`접수 ${fmt(lastS.applicants)} / 계획 ${fmt(lastS.plan)}`:'');
+  h+=item('','flag',`${live?'<span class="live" aria-hidden="true"></span>':''}접수 중`,live?`${fmt(live.applicants)}<span class="u">/${fmt(live.plan)}</span>`:'없음',live?`${monthLabel(live.month)} 입영 · ${endDay(live)} 마감`:`${esc(D.today)} 조회 기준`);
   $('facts').innerHTML=h;
   let f='';
   if(!last)f=`${esc(unit())} 입영 합격선을 확보하지 못했어요. 다른 입영부대를 골라 보세요.`;
   else if(d===null)f=`최근 보정 합격선은 <b>${adjust(last)}점</b>이에요(${monthLabel(last.month)} 입영). ‘내 점수’ 칸에 자격증·전공을 넣으면 달마다 비교해 줘요.`;
-  else f=`내 점수 <b>${totalScore}점</b>은 최근 보정 합격선 ${adjust(last)}점보다 <b class="${d>=0?'pos':'neg'}">${d>0?d+'점 높아요':d<0?Math.abs(d)+'점 낮아요':'같아요(동점)'}</b>.${recent.length>1?` 최근 ${recent.length}회 합격선은 ${Math.min(...recent)}–${Math.max(...recent)}점이었어요.`:''}`;
+  else f=`내 점수 <b>${totalScore}점</b>은 직전 컷트라인 ${adjust(last)}점보다 <b class="${d>=0?'pos':'neg'}">${d>0?d+'점 높아요':d<0?Math.abs(d)+'점 낮아요':'같아요(동점)'}</b>.${recent.length>1?` 최근 ${recent.length}회 합격선은 ${Math.min(...recent)}–${Math.max(...recent)}점이었어요.`:''}`;
   if(live)f+=` 지금 ${monthLabel(live.month)} 입영 모집이 ${endDay(live)}까지 접수 중이에요.`;
   $('subtitle').innerHTML=f;
+  renderLadder(rows);
+}
+/* 최근 8회 합격선 막대 + 내 점수 점선 */
+function renderLadder(rows){
+  const el=$('ladder'),last8=rows.slice(-8);
+  if(!last8.length){el.innerHTML='<p class="ladder-empty">이 입영부대의 합격선을 확보하지 못했어요.</p>';return}
+  const vals=last8.map(adjust).concat(totalScore!==null?[totalScore]:[]);
+  const lo=Math.max(0,Math.floor((Math.min(...vals)-12)/5)*5),hi=Math.ceil((Math.max(...vals)+2)/5)*5;
+  const H=el.clientHeight-26-26||178,hpx=v=>Math.max(6,(v-lo)/(hi-lo)*H);
+  const passCount=totalScore===null?null:last8.filter(r=>totalScore>=adjust(r)).length;
+  $('ladderMeta').textContent=totalScore===null?'막대 = 입영월별 보정 합격선 · 내 점수를 넣으면 넘은 달이 초록으로 바뀌어요'
+    :`막대 = 입영월별 보정 합격선 · 점선 = 내 점수 · 최근 ${last8.length}회 중 ${passCount}회 통과`;
+  el.innerHTML=last8.map(r=>{const v=adjust(r),cls=totalScore===null?'':totalScore>=v?'pass':'fail';
+    return `<div class="rung ${cls}" title="${esc(monthLabel(r.month))} 입영 · ${esc(r.cycle)}회차 · 보정 ${v}점 (원 ${r.score}점)"><div class="col" style="height:${hpx(v)}px"><b>${v}</b></div><span class="m">${r.month.slice(2).replace('-','.')}</span></div>`}).join('')
+    +(totalScore!==null?`<div class="meline" style="bottom:${hpx(totalScore)+26}px"><span>나 ${totalScore}</span></div>`:'');
+}
+/* 추천 자격증: 아직 없는 자격 중 이 특기에서 점수가 오르는 것 */
+function renderRecs(s,certNow){
+  const el=$('recCerts'),title='<h3><svg aria-hidden="true"><use href="#ic-rifle"/></svg>추천 자격증</h3>';
+  if(!s){el.innerHTML='';return}
+  if(s.allFields){el.innerHTML=title+'<p class="note">전계열 특기라 자격증과 관계없이 자격 점수가 20점으로 같아요.</p>';return}
+  if(s.driver){el.innerHTML=title+'<p class="note">차량운전 분야는 1종대형(90점)·1종보통 수동(87점) 면허로 점수가 정해져요.</p>';return}
+  const owned=enteredCerts($('myCerts').value),base=certNow??s.baseCert;
+  const rows=A.terms&&(A.links[selected]||[]).filter(x=>A.terms[x[0]][1]!=='전공'&&x[1]!==null&&!owned.some(o=>eqLabel(A.terms[x[0]][0],o)));
+  // 등급별로 하나씩, 따기 쉬운 순서(기능사 → 공인 민간 → 산업기사 → 기사). NCS 과정평가형(_L5_ver…)은 뒤로.
+  const ORDER=['기능사급','일반면허공인','산업기사급','기사급이상','일반면허비공인'],niche=n=>/_L\d|_ver\d|L\d_/.test(n);
+  const cand=rows.filter(x=>x[1]>base).sort((p,q)=>niche(A.terms[p[0]][0])-niche(A.terms[q[0]][0])||q[1]-p[1]||(A.terms[p[0]][3]==='직접'?-1:1)||A.terms[p[0]][0].localeCompare(A.terms[q[0]][0],'ko'));
+  const best=[],seen=new Set();
+  for(const g of ORDER){const x=cand.find(x=>A.terms[x[0]][2]===g&&!seen.has(A.terms[x[0]][0].split('[')[0]));if(x){best.push(x);seen.add(A.terms[x[0]][0].split('[')[0])}}
+  for(const x of cand){if(best.length>=5)break;const n=A.terms[x[0]][0].split('[')[0];if(!seen.has(n)&&!niche(n)){best.push(x);seen.add(n)}}
+  const allRows=monthsFor('all').map(getRow).filter(Boolean),last=allRows[allRows.length-1],cut=last?adjust(last):null;
+  if(!best.length){el.innerHTML=title+`<p class="note">지금 자격 점수(${base}점)보다 높은 인정 자격증이 없어요.</p>`;return}
+  el.innerHTML=title+'<ul>'+best.map(x=>{const t=A.terms[x[0]],gain=x[1]-base,after=totalScore!==null?totalScore+gain:null;
+    return `<li><span>${esc(t[0].split('[')[0])}${after!==null&&cut!==null&&after>=cut&&totalScore<cut?'<em>직전 컷 통과</em>':''}</span><b>+${gain}점</b><small>${esc(t[2])} · ${esc(t[3])} · ${x[1]}점</small></li>`}).join('')+'</ul>'
+    +`<p class="note">여러 자격증은 합산하지 않고 가장 높은 점수 하나만 반영돼요.</p>`;
 }
 
 function cellHint(m,s,q,r){
@@ -357,47 +396,58 @@ $('gradeFilter').addEventListener('click',e=>{
 /* ---------- my score ---------- */
 const eqLabel=(label,input)=>{const n=norm(input);if(norm(label)===n||norm(label.split('[')[0])===n)return true;const old=label.match(/\[\(전\)(.*?)\]/);return !!(old&&norm(old[1])===n)};
 let knownCerts=null;
-function certStatus(name){
+function isKnownCert(name){
+  const key=norm(name);
+  if(!key)return false;
   if(!knownCerts){knownCerts=new Set();for(const t of A.terms){if(t[1]==='전공')continue;knownCerts.add(norm(t[0]));knownCerts.add(norm(t[0].split('[')[0]));const old=t[0].match(/\[\(전\)(.*?)\]/);if(old)knownCerts.add(norm(old[1]))}}
+  return knownCerts.has(key);
+}
+function certStatus(name){
   const links=A.links[selected]||[];
   if(links.some(x=>A.terms[x[0]][1]!=='전공'&&eqLabel(A.terms[x[0]][0],name)))return 'ok';
-  return knownCerts.has(norm(name))?'no':'';
+  return isKnownCert(name)?'no':'';
 }
-function paintCerts(){
-  const ta=$('myCerts');
-  $('certHL').innerHTML=ta.value.split(CERT_PARTS).map((part,index)=>{
+function paintCertInput(ta,highlight,statusFor,minHeight){
+  highlight.innerHTML=ta.value.split(CERT_PARTS).map((part,index)=>{
     const name=part.trim();
-    const status=index%2===0&&name?certStatus(name):'';
+    const status=index%2===0&&name?statusFor(name):'';
     if(!status)return esc(part);
     const start=part.indexOf(name);
     return `${esc(part.slice(0,start))}<mark class="${status}">${esc(name)}</mark>${esc(part.slice(start+name.length))}`;
   }).join('')+'\n ';
-  ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight+2,90)+'px';
+  ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight+2,minHeight)+'px';
+}
+function paintCerts(){paintCertInput($('myCerts'),$('certHL'),certStatus,90)}
+function scoreFor(s,matches,{majorHit,majorName,education,driver,bonus}){
+  const reason=[];
+  let cert=null,major=null;
+  if(s){
+    const valid=matches.filter(score=>score!==null);cert=valid.length?Math.max(...valid):s.baseCert;
+    if(s.driver){cert=driver?+driver:null;reason.push('차량운전 분야는 면허 기준 90/87점으로 계산하고 전공은 0점입니다.');if(cert===null)reason.push('운전면허 조건을 고르세요.')}
+    const edu=s.education.find(r=>r.key===education);
+    if(s.driver)major=0;else if(s.fixedMajor){major=20;reason.push('전문의무 분야는 전공 기본 20점입니다.')}
+    else if(majorHit){if(edu)major=edu.direct;else reason.push('입력한 전공이 인정됩니다. 학제·학년 상태를 고르면 전공 점수가 계산됩니다.')}
+    else{major=s.baseMajor;if(majorName)reason.push(`“${majorName}”은 이 특기의 인정 전공이 아니어서 기본 20점을 씁니다.`)}
+    if(s.allFields){cert=20;major=20;reason.push('전계열 특기라 자격·전공 모두 기본 20점입니다.')}
+  }else reason.push('이 특기는 배점 API가 없어 점수를 계산하지 않습니다.');
+  if(matches.includes(null)&&s&&!s.driver&&!s.allFields){cert=null;reason.push('입력한 자격 중 배점이 확정되지 않은 것이 있어 계산을 보류합니다.')}
+  return {cert,major,reason,total:s&&cert!==null&&major!==null&&bonus!==null?cert+major+bonus:null};
 }
 function calculate(){
   paintCerts();renderQuals();
-  const s=A.scoring[selected],links=A.links[selected]||[],entered=enteredCerts($('myCerts').value),matches=[],unmatched=[],reason=[];
-  for(const c of entered){const hit=links.filter(x=>A.terms[x[0]][1]!=='전공'&&eqLabel(A.terms[x[0]][0],c));if(hit.length)matches.push(...hit.map(x=>({name:c,score:x[1]})));else unmatched.push(c)}
-  let cert=null,major=null;
-  if(s){
-    const valid=matches.filter(x=>x.score!==null);cert=valid.length?Math.max(...valid.map(x=>x.score)):s.baseCert;
-    if(s.driver){cert=$('myDriver').value?+$('myDriver').value:null;reason.push('차량운전 분야는 면허 기준 90/87점으로 계산하고 전공은 0점입니다.');if(cert===null)reason.push('운전면허 조건을 고르세요.')}
-    const majorHit=links.some(x=>A.terms[x[0]][1]==='전공'&&norm(A.terms[x[0]][0])===norm($('myMajor').value)),edu=s.education.find(r=>r.key===$('myEducation').value);
-    if(s.driver)major=0;else if(s.fixedMajor){major=20;reason.push('전문의무 분야는 전공 기본 20점입니다.')}
-    else if(majorHit){if(edu)major=edu.direct;else reason.push('입력한 전공이 인정됩니다. 학제·학년 상태를 고르면 전공 점수가 계산됩니다.')}
-    else{major=s.baseMajor;if($('myMajor').value.trim())reason.push(`“${$('myMajor').value.trim()}”은 이 특기의 인정 전공이 아니어서 기본 20점을 씁니다.`)}
-    if(s.allFields){cert=20;major=20;reason.push('전계열 특기라 자격·전공 모두 기본 20점입니다.')}
-  }else reason.push('이 특기는 배점 API가 없어 점수를 계산하지 않습니다.');
-  if(unmatched.length){reason.push('이 특기에서 인정되지 않거나 명칭이 다른 자격: '+unmatched.join(', '));if(!matches.length&&s&&!s.driver&&!s.allFields&&entered.length)cert=s.baseCert}
-  if(matches.some(x=>x.score===null)&&s&&!s.driver&&!s.allFields){cert=null;reason.push('입력한 자격 중 배점이 확정되지 않은 것이 있어 계산을 보류합니다.')}
+  const s=A.scoring[selected],links=A.links[selected]||[],entered=enteredCerts($('myCerts').value),matches=[],unmatched=[];
+  for(const c of entered){const hit=links.filter(x=>A.terms[x[0]][1]!=='전공'&&eqLabel(A.terms[x[0]][0],c));if(hit.length)matches.push(...hit.map(x=>x[1]));else unmatched.push(c)}
   const b=[+$('myVolunteer').value,+$('myChildren').value,+$('myOther').value],okB=b.every(Number.isFinite)&&b[0]>=0&&b[0]<=3&&b[2]>=0&&b[2]<=10;
-  if(!okB)reason.push('가산점 범위를 확인하세요 (봉사·헌혈 0–3, 기타 0–10).');
   const bonus=Math.min(10,b.reduce((a,v)=>a+(v||0),0));
-  totalScore=s&&cert!==null&&major!==null&&okB?cert+major+bonus:null;
+  const majorName=$('myMajor').value.trim(),majorHit=links.some(x=>A.terms[x[0]][1]==='전공'&&norm(A.terms[x[0]][0])===norm(majorName));
+  const {cert,major,reason,total}=scoreFor(s,matches,{majorHit,majorName,education:$('myEducation').value,driver:$('myDriver').value,bonus:okB?bonus:null});
+  if(unmatched.length)reason.push('이 특기에서 인정되지 않거나 명칭이 다른 자격: '+unmatched.join(', '));
+  if(!okB)reason.push('가산점 범위를 확인하세요 (봉사·헌혈 0–3, 기타 0–10).');
+  totalScore=total;
   $('myTotal').className='total'+(totalScore===null?' pending':'');$('myTotal').innerHTML=totalScore===null?'계산 조건을 확인해 주세요':`${totalScore}<span class="u">점</span>`;
   $('myParts').innerHTML=`<span>자격·면허 <b>${cert??'—'}</b></span><span>전공 <b>${major??'—'}</b></span><span>가산점 <b>${okB?bonus:'—'}</b></span>`;
   $('myReasons').innerHTML=(reason.length?reason:['인정 관계와 API 배점을 연결했습니다. 지원자격 전체를 확정한 결과는 아닙니다.']).map(t=>`<li>${esc(t)}</li>`).join('');
-  facts();const ms=monthsFor($('year').value);renderMatrix(ms);renderChart(ms);
+  facts();renderRecs(s,cert);const ms=monthsFor($('year').value);renderMatrix(ms);renderChart(ms);
 }
 
 /* ---------- CSV ---------- */
@@ -481,15 +531,11 @@ function setupTutorial(){
     requestAnimationFrame(position);
   }
 
-  function finish(completed=false){
+  function finish(returnHome=true){
     try{localStorage.setItem('armyTutorialSeen','1')}catch{}
     if(intro.open)intro.close();
-    if(tour.open){
-      tour.close();
-      setNav(false);
-      const firstFilter=completed?$('gradeFilter').querySelector('button:not(:disabled)'):null;
-      (firstFilter||$(selected?'title':'showTutorial')).focus({preventScroll:true});
-    }
+    if(tour.open)tour.close();
+    if(returnHome)goHome();
   }
 
   $('showTutorial').addEventListener('click',()=>intro.showModal());
@@ -503,14 +549,14 @@ function setupTutorial(){
   for(const dialog of [intro,tour])dialog.addEventListener('cancel',e=>{e.preventDefault();finish()});
   tour.addEventListener('click',e=>{
     if(e.target.closest('#tourSkip')){finish();return}
-    if(step===steps.length-1){finish(true);return}
-    if(++step===2)select(sample,true);
+    if(step===steps.length-1){finish();return}
+    if(++step===2)select(sample);
     prepareStep();
   });
   window.addEventListener('scroll',position,{capture:true,passive:true});
   window.addEventListener('resize',position);
   mobile.addEventListener('change',()=>{if(tour.open&&step<2)prepareStep()});
-  window.addEventListener('hashchange',()=>{if(tour.open)finish()});
+  window.addEventListener('hashchange',()=>{if(tour.open)finish(false)});
   let seen=false;
   try{seen=localStorage.getItem('armyTutorialSeen')==='1'}catch{}
   if(!selected&&!seen)intro.showModal();
@@ -539,6 +585,126 @@ function setupSuggestions(inputId,listId,isMajor){
   };
   for(const type of ['input','compositionend','focus'])input.addEventListener(type,update);
 }
+function setupFinder(){
+  const majorInput=$('finderMajor'),certName=$('finderCertName'),certs=$('finderCerts');
+  let knownMajors;
+  const updateNames=()=>{
+    const major=norm(majorInput.value);
+    if(major)knownMajors??=new Set(A.terms.filter(t=>t[1]==='전공').map(t=>norm(t[0])));
+    majorInput.classList.toggle('is-known',Boolean(major&&knownMajors.has(major)));
+    certName.classList.toggle('is-known',Boolean(certName.value.trim()&&isKnownCert(certName.value)));
+    paintCertInput(certs,$('finderCertHL'),name=>isKnownCert(name)?'ok':'',60);
+  };
+  const paths=[['openProfileFinder','profileFinder','finderMajor'],['openSpecFinder','specFinder','finderSpec']];
+  for(const [button,panel,field] of paths){
+    $(button).addEventListener('click',()=>{
+      const open=$(panel).hidden;
+      for(const [id,target] of paths){
+        $(target).hidden=target!==panel||!open;
+        $(id).setAttribute('aria-expanded',String(!$(target).hidden));
+      }
+      if(open){
+        if(field==='finderMajor')updateNames();
+        $(field).focus();
+      }
+    });
+  }
+  const education=[...new Set(Object.values(A.scoring).flatMap(s=>s.education.map(r=>r.key)))];
+  $('finderEducation').innerHTML='<option value="">학력 상태 선택</option>'+education.map(v=>`<option>${esc(v)}</option>`).join('');
+  $('finderEducation').value=educationChoice;
+  $('finderMajor').value=$('myMajor').value;
+  $('finderCerts').value=$('myCerts').value;
+  const currentBonus=()=>Math.min(10,['myVolunteer','myChildren','myOther'].reduce((sum,id)=>sum+Number($(id).value),0));
+  $('finderBonus').value=String(currentBonus());
+  $('finderSpec').innerHTML='<option value="">특기를 고르세요</option>'+codes.map(c=>`<option value="${esc(c)}">${esc(D.names[c]||c)} ${esc(c)}</option>`).join('');
+  setupSuggestions('finderMajor','finderMajorNames',true);
+  setupSuggestions('finderCertName','finderCertNames',false);
+  for(const input of [majorInput,certName,certs])for(const event of ['input','compositionend'])input.addEventListener(event,updateNames);
+  window.addEventListener('resize',()=>{if(!$('welcome').hidden&&!$('profileFinder').hidden)updateNames()});
+  $('finderAddCert').addEventListener('click',()=>{
+    const input=$('finderCertName'),value=input.value.trim(),certs=$('finderCerts');
+    if(!value)return;
+    certs.value+=`${certs.value.trim()?'\n':''}${value}`;
+    input.value='';
+    $('finderCertNames').replaceChildren();
+    updateNames();
+  });
+  $('findSpecCerts').addEventListener('click',()=>{
+    const code=$('finderSpec').value;
+    if(!codes.includes(code)){$('finderSpec').focus();return}
+    select(code,true);
+    $('qualSearch').focus({preventScroll:true});
+    $('qualifications').scrollIntoView({block:'start'});
+  });
+
+  let rows=[],search=null;
+  const render=()=>{
+    const credential=$('finderCredential').value,relation=$('finderRelation').value;
+    const shown=[];
+    for(const row of rows){
+      const hits=row.hits.filter(h=>!credential||h.id===credential);
+      if(!hits.length)continue;
+      const direct=hits.some(h=>h.d),indirect=hits.some(h=>h.i);
+      if((relation==='direct'&&!direct)||(relation==='indirect'&&(direct||!indirect)))continue;
+      shown.push({...row,hits});
+    }
+    $('finderCount').textContent=shown.length?`${fmt(shown.length)}개 특기 · 예상점수 높은 순`:'입력한 전공·자격증이나 현재 필터에 맞는 특기가 없어요.';
+    $('finderList').innerHTML=shown.map(({code,hits,total,cutoff})=>{
+      const names=hits.map(h=>`${h.name} (${h.d&&h.i?'직접·간접':h.d?'직접':h.i?'간접':'인정'})`).join(' · ');
+      return `<li><a class="finder-result" data-finder-result href="#${esc(code)}"><span><strong>${esc(D.names[code]||code)}</strong> <small class="spec-code">${esc(code)}</small><small>${esc(names)}</small></span><span class="finder-score"><strong>${total===null?'점수 확인 필요':`${total}점`}</strong>${cutoff?`<small>최근 보정 합격선 ${adjust(cutoff)}점</small>`:''}</span></a></li>`;
+    }).join('');
+  };
+  for(const id of ['finderCredential','finderRelation'])$(id).addEventListener('change',render);
+  $('findMatches').addEventListener('click',()=>{
+    if(!$('finderBonus').reportValidity())return;
+    const certInput=$('finderCerts').value, majorName=$('finderMajor').value.trim(), majorKey=norm(majorName);
+    const education=$('finderEducation').value,bonus=+$('finderBonus').value;
+    const credentials=enteredCerts(certInput).map((name,i)=>({id:String(i),name}));
+    const major=majorKey?{id:'major',name:majorName}:null;
+    const matches=new Map();
+    if(major||credentials.length)A.terms.forEach((term,i)=>{
+      const hits=term[1]==='전공'?(major&&norm(term[0])===majorKey?[major]:[]):credentials.filter(c=>eqLabel(term[0],c.name));
+      if(hits.length)matches.set(i,hits);
+    });
+    rows=[];
+    for(const code of matches.size?codes:[]){
+      const relations=new Map(),scores=[];
+      let majorHit=false;
+      for(const [id,score] of A.links[code]||[]){
+        const hits=matches.get(id);
+        if(!hits)continue;
+        if(hits[0]===major)majorHit=true;
+        else scores.push(score);
+        const relation=relOf(A.terms[id]);
+        for(const hit of hits){
+          const prior=relations.get(hit.id);
+          relations.set(hit.id,{...hit,d:relation.d||prior?.d,i:relation.i||prior?.i});
+        }
+      }
+      if(!relations.size)continue;
+      const {total}=scoreFor(A.scoring[code],scores,{majorHit,majorName,education,driver:$('myDriver').value,bonus});
+      rows.push({code,total,hits:[...relations.values()],cutoff:latestCut.get(code)});
+    }
+    rows.sort((a,b)=>(b.total??-1)-(a.total??-1)||(D.names[a.code]||a.code).localeCompare(D.names[b.code]||b.code,'ko')||a.code.localeCompare(b.code));
+    const filters=major?[major,...credentials]:credentials;
+    $('finderCredential').innerHTML='<option value="">입력한 항목 전체</option>'+filters.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${x===major?' (전공)':''}</option>`).join('');
+    $('finderRelation').value='all';
+    search={certInput,majorName,education,bonus};
+    $('finderResults').hidden=false;
+    render();
+  });
+  $('finderList').addEventListener('click',event=>{
+    if(!search||!event.target.closest('[data-finder-result]')||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    $('myCerts').value=search.certInput;
+    $('myMajor').value=search.majorName;
+    educationChoice=search.education;
+    if(currentBonus()!==search.bonus){
+      $('myVolunteer').value='0';
+      $('myChildren').value='0';
+      $('myOther').value=String(search.bonus);
+    }
+  });
+}
 async function boot(){
   const [cut,prof,live]=await Promise.all([getJSON('data/cutoffs.json?v=__VER__'),getJSON('data/profile.json?v=__VER__'),loadStatus()]);
   D=cut;A=prof;useStatus(live);
@@ -553,6 +719,7 @@ async function boot(){
       else $(id).value=saved[id];
     }
   }catch{}
+  setupFinder();
   const narrowLayout=matchMedia('(max-width:1180px)');
   const scorePanel=$('mine');
   const placeScorePanel=()=>{
@@ -571,8 +738,7 @@ async function boot(){
   $('homeLink').addEventListener('click',e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
-    if(location.hash)history.pushState(null,'',location.pathname+location.search);
-    select(null,true);
+    goHome();
   });
   $('startSearch').addEventListener('click',focusSearch);
   $('welcome').addEventListener('click',e=>{
