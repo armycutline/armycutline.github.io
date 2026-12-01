@@ -1,8 +1,7 @@
-/* 특기별·순위 정적 페이지용 (메인 화면과 같은 파스텔 다크 팔레트) */
-@font-face{font-family:"Jua";src:url(fonts/jua.woff) format("woff");font-display:swap}
+/* 특기별·순위 정적 페이지용 */
 :root{--bg:#1e1e2e;--panel:#181825;--raised:#24243a;--line:#313244;--line2:#262637;--text:#cdd6f4;--muted:#9399b2;--strong:#f5f5ff;
   --accent:#89dceb;--pink:#f5c2e7;--peach:#fab387;--ok:#a6e3a1;--bad:#f38ba8;
-  --cute:"Jua",var(--body);--body:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color-scheme:dark}
+  --body:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.65;font-variant-numeric:tabular-nums}
 a{color:var(--accent);text-underline-offset:3px}
