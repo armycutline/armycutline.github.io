@@ -113,6 +113,7 @@ main{padding:18px 22px 40px;min-width:0}
 .tour-next small{display:block;margin-top:3px;font:400 14px/1.35 var(--body)}
 @media(max-width:680px){.tour-next{font-size:31px}}
 @media(max-width:480px){.tour-next{font-size:25px}}
+@media(max-width:860px){.tour-next{top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:16px;padding:8px 16px;border-radius:99px;background:rgba(0,0,0,.72);white-space:nowrap}.tour-next small{display:inline;margin:0 0 0 6px;font-size:12px}}
 body:has(.tour[open]) :is(#dutyOverview,#chartScroll,#matrix,#h-mine,#gradeFilter){scroll-margin-top:calc(var(--top) + 12px)}
 @keyframes tour-pulse{0%,100%{opacity:.28}50%{opacity:.96}}
 .welcome-grid{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px;margin-top:14px}
@@ -350,7 +351,8 @@ __DUTY_CSS__
 .ladder{position:relative;display:flex;align-items:flex-end;gap:10px;height:230px;padding:26px 6px 0;border-bottom:1px solid var(--line)}
 .rung{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
 .rung .col{width:100%;max-width:84px;border-radius:7px 7px 0 0;background:var(--raised);position:relative;transition:height .25s ease}
-.rung.pass .col{background:var(--ok-bg)}.rung.fail .col{background:var(--bad-bg)}
+.rung.pass .col{background:var(--pass-bar,var(--ok-bg))}.rung.fail .col{background:var(--fail-bar,var(--bad-bg))}
+:root:not([data-theme="dark"]) .tick.ltiles>div,:root:not([data-theme="dark"]) .blk,:root:not([data-theme="dark"]) .rail{box-shadow:0 1px 0 rgba(60,50,20,.06)}
 .rung .col b{position:absolute;top:-21px;left:0;right:0;text-align:center;font-family:var(--cute);font-weight:400;font-size:15px;color:var(--strong)}
 .rung .m{font-size:12px;color:var(--muted);padding:6px 0 4px}
 .meline{position:absolute;left:0;right:0;border-top:2px dashed var(--score);pointer-events:none}
@@ -371,7 +373,24 @@ __DUTY_CSS__
 .recs li em{font-style:normal;font-size:11px;color:var(--ok);margin-left:4px}
 .recs .note{margin-top:6px}
 @media (max-width:1180px){.tick.ltiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:860px){.ladder{gap:5px;height:200px}.rung .m{font-size:10.5px}.tick.ltiles{grid-template-columns:1fr 1fr}.tick.ltiles svg.ti{width:24px;height:24px}}
+@media (max-width:860px){.ladder{gap:5px;height:200px}.rung .m{font-size:10.5px}.tick.ltiles{grid-template-columns:1fr 1fr}.tick.ltiles>div:last-child:nth-child(odd){grid-column:1/-1}.tick.ltiles svg.ti{width:24px;height:24px}}
+
+/* 자체 추천 목록: 한글 조합 중에도 바로 보임 */
+.combo-wrap{position:relative;display:block;flex:1;min-width:0;width:100%}
+.combo-wrap>input{width:100%}
+.combo{position:absolute;left:0;right:0;top:100%;z-index:60;margin:4px 0 0;padding:4px;list-style:none;max-height:280px;overflow:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.combo[hidden]{display:none}
+.combo li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:14px;color:var(--text)}
+.combo li small{color:var(--muted);font-size:12px;white-space:nowrap}
+.combo li[aria-selected=true],.combo li:hover{background:var(--raised)}
+.combo li mark{background:none;color:var(--accent);font-weight:700;padding:0}
+.combo .empty{cursor:default;color:var(--muted)}
+.combo{min-width:260px}
+.combo li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#specFinder .finder-tools{align-items:flex-end}
+#specFinder .finder-tools label{flex:1;min-width:min(100%,320px);max-width:520px}
+#specFinder .finder-tools input{width:100%}
 </style>
 <link rel="stylesheet" href="theme.css?v=__VER__">
 </head>
@@ -427,7 +446,7 @@ __DUTY_CSS__
         </div>
       </section>
       <section class="finder-panel" id="specFinder" aria-label="특기별 인정 자격증 찾기" hidden>
-        <div class="finder-tools"><label>특기 선택<select id="finderSpec"></select></label><button class="btn primary" id="findSpecCerts" type="button">인정 자격증 보기</button></div>
+        <div class="finder-tools"><label for="finderSpecSearch">특기 검색<input id="finderSpecSearch" type="search" placeholder="특기 이름이나 코드 (예: 전장, 242)" autocomplete="off"></label><select id="finderSpec" hidden aria-hidden="true" tabindex="-1"></select><button class="btn primary" id="findSpecCerts" type="button">인정 자격증 보기</button></div>
       </section>
       <dialog class="tutorial" id="tutorial" aria-labelledby="tutorialTitle" aria-describedby="tutorialCopy">
         <h2 id="tutorialTitle">처음 이용하시나요?</h2>

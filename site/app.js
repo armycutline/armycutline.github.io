@@ -499,9 +499,9 @@ function setupTutorial(){
     Object.assign(frame.style,{left:left+'px',top:top+'px',width:right-left+'px',height:bottom-top+'px'});
     const center=(left+right)/2,cardWidth=card.offsetWidth,cardHeight=card.offsetHeight;
     const cardLeft=clamp(center-cardWidth/2,12,w-cardWidth-12);
-    const hintLeft=(w-advance.offsetWidth)/2,hintTop=(h-advance.offsetHeight)/2-10,hintBottom=h-hintTop;
+    const hb=advance.getBoundingClientRect(),hintLeft=(hb.left-view.left)/sx,hintRight=(hb.right-view.left)/sx,hintTop=(hb.top-view.top)/sy-10,hintBottom=(hb.bottom-view.top)/sy+10;
     let belowTop=bottom+30,aboveBottom=top-30;
-    if(cardLeft<w-hintLeft&&cardLeft+cardWidth>hintLeft){
+    if(cardLeft<hintRight&&cardLeft+cardWidth>hintLeft){
       if(belowTop<hintBottom&&belowTop+cardHeight>hintTop)belowTop=hintBottom;
       if(aboveBottom>hintTop&&aboveBottom-cardHeight<hintBottom)aboveBottom=hintTop;
     }
@@ -520,7 +520,7 @@ function setupTutorial(){
         $('search').value=$('searchMobile').value='';
         renderList();
       }
-    }
+    }else if(step>=2&&document.body.classList.contains('nav-open'))setNav(false);   // 휴대폰: 특기 목록 메뉴를 닫아야 본문이 보임
     const [target,title,copy,anchor]=steps[step];
     $('tourTitle').textContent=title;
     $('tourCopy').textContent=copy;
@@ -533,6 +533,7 @@ function setupTutorial(){
 
   function finish(returnHome=true){
     try{localStorage.setItem('armyTutorialSeen','1')}catch{}
+    setNav(false);
     if(intro.open)intro.close();
     if(tour.open)tour.close();
     if(returnHome)goHome();
@@ -561,29 +562,53 @@ function setupTutorial(){
   try{seen=localStorage.getItem('armyTutorialSeen')==='1'}catch{}
   if(!selected&&!seen)intro.showModal();
 }
-function setupSuggestions(inputId,listId,isMajor){
-  const input=$(inputId),list=$(listId),limit=25;
+/* 자체 추천 목록(datalist 대신). input 이벤트는 한글 조합 중에도 오므로 '반' 같은 글자를 치는 중에도 바로 갱신된다. */
+function attachCombo(input,source,onPick){
+  if(input.closest('.combo-wrap'))return;
+  input.removeAttribute('list');input.setAttribute('autocomplete','off');
+  const wrap=document.createElement('span');wrap.className='combo-wrap';input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+  const list=document.createElement('ul');list.className='combo';list.hidden=true;list.setAttribute('role','listbox');
+  list.id=input.id+'Combo';wrap.appendChild(list);
+  input.setAttribute('role','combobox');input.setAttribute('aria-controls',list.id);input.setAttribute('aria-expanded','false');
+  let items=[],active=-1;
+  const hl=(text,q)=>{if(!q)return esc(text);const i=norm(text).indexOf(q);if(i<0)return esc(text);
+    // norm은 공백·기호를 지우므로 원문에서 같은 글자 수만큼 대략 강조
+    const raw=[...text];let n=0,start=-1,end=-1;for(let k=0;k<raw.length;k++){const c=norm(raw[k]);if(!c)continue;if(n===i&&start<0)start=k;n+=c.length;if(start>=0&&n>=i+q.length){end=k+1;break}}
+    return start<0?esc(text):esc(raw.slice(0,start).join(''))+'<mark>'+esc(raw.slice(start,end).join(''))+'</mark>'+esc(raw.slice(end).join(''))};
+  const close=()=>{list.hidden=true;input.setAttribute('aria-expanded','false');active=-1};
+  const show=()=>{const q=norm(input.value);items=q?source(q):[];
+    if(!q){close();return}
+    list.innerHTML=items.length?items.map((it,i)=>`<li role="option" id="${list.id}-${i}" data-i="${i}" aria-selected="false"><span>${hl(it.label,q)}</span>${it.sub?`<small>${esc(it.sub)}</small>`:''}</li>`).join(''):'<li class="empty">일치하는 항목이 없어요</li>';
+    list.hidden=false;input.setAttribute('aria-expanded','true');active=-1};
+  const move=d=>{if(list.hidden||!items.length)return;active=(active+d+items.length)%items.length;
+    list.querySelectorAll('li[role=option]').forEach((li,i)=>li.setAttribute('aria-selected',i===active));
+    const li=list.children[active];li?.scrollIntoView({block:'nearest'});input.setAttribute('aria-activedescendant',li?.id||'')};
+  const pick=i=>{const it=items[i];if(!it)return;input.value=it.value??it.label;close();onPick?.(it);input.dispatchEvent(new Event('change',{bubbles:true}))};
+  input.addEventListener('input',show);
+  // 포커스만으로는 열지 않는다(저장된 값이 채워진 칸을 열 때 목록이 저절로 덮지 않게). 입력하거나 ↓를 누르면 열림.
+  input.addEventListener('keydown',e=>{
+    if(e.isComposing)return;
+    if(e.key==='ArrowDown'){e.preventDefault();if(list.hidden)show();move(1)}
+    else if(e.key==='ArrowUp'){e.preventDefault();move(-1)}
+    else if(e.key==='Enter'&&!list.hidden&&active>=0){e.preventDefault();pick(active)}
+    else if(e.key==='Escape'){close()}});
+  list.addEventListener('mousedown',e=>e.preventDefault());   // 눌러도 입력칸 포커스 유지
+  list.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)pick(+li.dataset.i)});
+  input.addEventListener('blur',()=>setTimeout(close,120));
+}
+function termSource(isMajor,limit=25){
   let entries;
-  const update=event=>{
-    if(event.isComposing)return;
-    const query=norm(input.value);
-    if(!query){list.replaceChildren();return}
-    entries??=[...new Set(A.terms.filter(t=>(t[1]==='전공')===isMajor).map(t=>t[0]))]
-      .sort((a,b)=>a.localeCompare(b,'ko')).map(name=>({name,key:norm(name)}));
-    const prefixes=[],others=[];
-    for(const {name,key} of entries){
-      if(key.startsWith(query)){
-        prefixes.push(name);
-        if(prefixes.length===limit)break;
-      }else if(others.length<limit&&key.includes(query))others.push(name);
-    }
-    list.replaceChildren(...prefixes.concat(others.slice(0,limit-prefixes.length)).map(name=>{
-      const option=document.createElement('option');
-      option.value=name;
-      return option;
-    }));
+  return q=>{
+    entries??=[...new Set(A.terms.filter(t=>(t[1]==='전공')===isMajor).map(t=>t[0]))].sort((a,b)=>a.localeCompare(b,'ko')).map(name=>({label:name,key:norm(name)}));
+    const pre=[],mid=[];
+    for(const e of entries){if(e.key.startsWith(q)){pre.push(e);if(pre.length===limit)break}else if(mid.length<limit&&e.key.includes(q))mid.push(e)}
+    return pre.concat(mid).slice(0,limit);
   };
-  for(const type of ['input','compositionend','focus'])input.addEventListener(type,update);
+}
+function setupSuggestions(inputId,listId,isMajor){
+  const input=$(inputId);if(!input)return;
+  $(listId)?.remove();
+  attachCombo(input,termSource(isMajor),()=>{if(inputId==='myMajor')calculate()});
 }
 function setupFinder(){
   const majorInput=$('finderMajor'),certName=$('finderCertName'),certs=$('finderCerts');
@@ -595,7 +620,7 @@ function setupFinder(){
     certName.classList.toggle('is-known',Boolean(certName.value.trim()&&isKnownCert(certName.value)));
     paintCertInput(certs,$('finderCertHL'),name=>isKnownCert(name)?'ok':'',60);
   };
-  const paths=[['openProfileFinder','profileFinder','finderMajor'],['openSpecFinder','specFinder','finderSpec']];
+  const paths=[['openProfileFinder','profileFinder','finderMajor'],['openSpecFinder','specFinder','finderSpecSearch']];
   for(const [button,panel,field] of paths){
     $(button).addEventListener('click',()=>{
       const open=$(panel).hidden;
@@ -617,6 +642,7 @@ function setupFinder(){
   const currentBonus=()=>Math.min(10,['myVolunteer','myChildren','myOther'].reduce((sum,id)=>sum+Number($(id).value),0));
   $('finderBonus').value=String(currentBonus());
   $('finderSpec').innerHTML='<option value="">특기를 고르세요</option>'+codes.map(c=>`<option value="${esc(c)}">${esc(D.names[c]||c)} ${esc(c)}</option>`).join('');
+  attachCombo($('finderSpecSearch'),q=>{const out=[];for(const c of codes){const n=D.names[c]||c,k=norm(n+c);if(k.includes(q)||norm(c).startsWith(q)){const r=latestCut?.get?.(c);out.push({label:n,sub:c+(r?` · 최근 ${adjust(r)}점`:''),value:n,code:c,starts:norm(n).startsWith(q)})}}return out.sort((x,y)=>y.starts-x.starts||x.label.localeCompare(y.label,'ko')).slice(0,30)},it=>{$('finderSpec').value=it.code;$('findSpecCerts').click()});
   setupSuggestions('finderMajor','finderMajorNames',true);
   setupSuggestions('finderCertName','finderCertNames',false);
   for(const input of [majorInput,certName,certs])for(const event of ['input','compositionend'])input.addEventListener(event,updateNames);
@@ -626,12 +652,12 @@ function setupFinder(){
     if(!value)return;
     certs.value+=`${certs.value.trim()?'\n':''}${value}`;
     input.value='';
-    $('finderCertNames').replaceChildren();
+    $('finderCertNames')?.replaceChildren();
     updateNames();
   });
   $('findSpecCerts').addEventListener('click',()=>{
     const code=$('finderSpec').value;
-    if(!codes.includes(code)){$('finderSpec').focus();return}
+    if(!codes.includes(code)){$('finderSpecSearch').focus();return}
     select(code,true);
     $('qualSearch').focus({preventScroll:true});
     $('qualifications').scrollIntoView({block:'start'});
@@ -769,7 +795,7 @@ async function boot(){
       $('qualResults').scrollTop=0;
     });
   }
-  $('addCert').addEventListener('click',()=>{const v=$('certSuggest').value.trim();if(!v)return;$('myCerts').value+=($('myCerts').value.trim()?'\n':'')+v;$('certSuggest').value='';$('allCertNames').replaceChildren();calculate()});
+  $('addCert').addEventListener('click',()=>{const v=$('certSuggest').value.trim();if(!v)return;$('myCerts').value+=($('myCerts').value.trim()?'\n':'')+v;$('certSuggest').value='';$('allCertNames')?.replaceChildren();calculate()});
   $('saveProfile').addEventListener('click',()=>{try{localStorage.setItem('armyProfile',JSON.stringify(Object.fromEntries(FIELDS.map(id=>[id,id==='myEducation'?educationChoice:$(id).value]))));$('saveMsg').textContent='이 브라우저에 저장했습니다.'}catch{$('saveMsg').textContent='이 브라우저에서는 저장을 쓸 수 없습니다.'}});
   setInterval(async()=>{try{useStatus(await loadStatus());index();renderList();select(linkedCode())}catch(e){console.warn(e)}},15*60e3);
   $('clearProfile').addEventListener('click',()=>{
@@ -781,8 +807,8 @@ async function boot(){
       else field.value=field.defaultValue;
     }
     $('certSuggest').value='';
-    $('allCertNames').replaceChildren();
-    $('allMajorNames').replaceChildren();
+    $('allCertNames')?.replaceChildren();
+    $('allMajorNames')?.replaceChildren();
     $('saveMsg').textContent='저장한 입력을 지웠습니다.';
     calculate();
   });

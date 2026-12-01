@@ -179,3 +179,6 @@ def main():
 
 if __name__ == '__main__':
     main()
+    if os.environ.get('OFFLINE_OUT'):   # 로컬에서만: 인터넷 없이 여는 단일 HTML도 함께 갱신
+        import build_offline
+        build_offline.build(os.environ['OFFLINE_OUT'])
