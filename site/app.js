@@ -585,7 +585,7 @@ function attachCombo(input,source,onPick){
     const li=list.children[active];li?.scrollIntoView({block:'nearest'});input.setAttribute('aria-activedescendant',li?.id||'')};
   const pick=i=>{const it=items[i];if(!it)return;input.value=it.value??it.label;close();onPick?.(it);input.dispatchEvent(new Event('change',{bubbles:true}))};
   input.addEventListener('input',show);
-  input.addEventListener('focus',()=>{if(input.value.trim())show()});
+  // 포커스만으로는 열지 않는다(저장된 값이 채워진 칸을 열 때 목록이 저절로 덮지 않게). 입력하거나 ↓를 누르면 열림.
   input.addEventListener('keydown',e=>{
     if(e.isComposing)return;
     if(e.key==='ArrowDown'){e.preventDefault();if(list.hidden)show();move(1)}
