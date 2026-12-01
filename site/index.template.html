@@ -374,6 +374,23 @@ __DUTY_CSS__
 .recs .note{margin-top:6px}
 @media (max-width:1180px){.tick.ltiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:860px){.ladder{gap:5px;height:200px}.rung .m{font-size:10.5px}.tick.ltiles{grid-template-columns:1fr 1fr}.tick.ltiles>div:last-child:nth-child(odd){grid-column:1/-1}.tick.ltiles svg.ti{width:24px;height:24px}}
+
+/* 자체 추천 목록: 한글 조합 중에도 바로 보임 */
+.combo-wrap{position:relative;display:block;flex:1;min-width:0;width:100%}
+.combo-wrap>input{width:100%}
+.combo{position:absolute;left:0;right:0;top:100%;z-index:60;margin:4px 0 0;padding:4px;list-style:none;max-height:280px;overflow:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.combo[hidden]{display:none}
+.combo li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:14px;color:var(--text)}
+.combo li small{color:var(--muted);font-size:12px;white-space:nowrap}
+.combo li[aria-selected=true],.combo li:hover{background:var(--raised)}
+.combo li mark{background:none;color:var(--accent);font-weight:700;padding:0}
+.combo .empty{cursor:default;color:var(--muted)}
+.combo{min-width:260px}
+.combo li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#specFinder .finder-tools{align-items:flex-end}
+#specFinder .finder-tools label{flex:1;min-width:min(100%,320px);max-width:520px}
+#specFinder .finder-tools input{width:100%}
 </style>
 <link rel="stylesheet" href="theme.css?v=__VER__">
 </head>
@@ -429,7 +446,7 @@ __DUTY_CSS__
         </div>
       </section>
       <section class="finder-panel" id="specFinder" aria-label="특기별 인정 자격증 찾기" hidden>
-        <div class="finder-tools"><label>특기 선택<select id="finderSpec"></select></label><button class="btn primary" id="findSpecCerts" type="button">인정 자격증 보기</button></div>
+        <div class="finder-tools"><label for="finderSpecSearch">특기 검색<input id="finderSpecSearch" type="search" placeholder="특기 이름이나 코드 (예: 전장, 242)" autocomplete="off"></label><select id="finderSpec" hidden aria-hidden="true" tabindex="-1"></select><button class="btn primary" id="findSpecCerts" type="button">인정 자격증 보기</button></div>
       </section>
       <dialog class="tutorial" id="tutorial" aria-labelledby="tutorialTitle" aria-describedby="tutorialCopy">
         <h2 id="tutorialTitle">처음 이용하시나요?</h2>
