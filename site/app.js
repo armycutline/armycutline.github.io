@@ -499,9 +499,9 @@ function setupTutorial(){
     Object.assign(frame.style,{left:left+'px',top:top+'px',width:right-left+'px',height:bottom-top+'px'});
     const center=(left+right)/2,cardWidth=card.offsetWidth,cardHeight=card.offsetHeight;
     const cardLeft=clamp(center-cardWidth/2,12,w-cardWidth-12);
-    const hintLeft=(w-advance.offsetWidth)/2,hintTop=(h-advance.offsetHeight)/2-10,hintBottom=h-hintTop;
+    const hb=advance.getBoundingClientRect(),hintLeft=(hb.left-view.left)/sx,hintRight=(hb.right-view.left)/sx,hintTop=(hb.top-view.top)/sy-10,hintBottom=(hb.bottom-view.top)/sy+10;
     let belowTop=bottom+30,aboveBottom=top-30;
-    if(cardLeft<w-hintLeft&&cardLeft+cardWidth>hintLeft){
+    if(cardLeft<hintRight&&cardLeft+cardWidth>hintLeft){
       if(belowTop<hintBottom&&belowTop+cardHeight>hintTop)belowTop=hintBottom;
       if(aboveBottom>hintTop&&aboveBottom-cardHeight<hintBottom)aboveBottom=hintTop;
     }
@@ -520,7 +520,7 @@ function setupTutorial(){
         $('search').value=$('searchMobile').value='';
         renderList();
       }
-    }
+    }else if(step>=2&&document.body.classList.contains('nav-open'))setNav(false);   // 휴대폰: 특기 목록 메뉴를 닫아야 본문이 보임
     const [target,title,copy,anchor]=steps[step];
     $('tourTitle').textContent=title;
     $('tourCopy').textContent=copy;
@@ -533,6 +533,7 @@ function setupTutorial(){
 
   function finish(returnHome=true){
     try{localStorage.setItem('armyTutorialSeen','1')}catch{}
+    setNav(false);
     if(intro.open)intro.close();
     if(tour.open)tour.close();
     if(returnHome)goHome();

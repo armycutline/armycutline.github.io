@@ -2,13 +2,15 @@
 :root{
   color-scheme:light;
   --cute:"Poor Story",var(--body);
-  --bg:#f3f2e9;--panel:#fcfcf6;--raised:#e6eee5;--line:#c6d3c8;--line2:#dce4d8;
-  --text:#26382e;--muted:#4c6759;--strong:#152e25;
-  --accent:#176455;--data:#176455;--raw:#536b64;--me:#364f59;--score:#176455;
-  --sel:#e6eee5;--selInk:#364f59;--ok:#246036;--bad:#9a2d47;--warn:#735019;
-  --ok-bg:#d9efd9;--bad-bg:#fae0e7;--warn-bg:#f0e6ca;
-  --pink:var(--selInk);--peach:var(--score);--hero:#dceee3;--primary-ink:#fff;
-  --chart-bar:#82a399;
+  /* 라이트: 카키 종이 + 올리브 드랍 + 황동(어두운 금색). 배경과 패널을 확실히 나눠 위계가 보이게 */
+  --bg:#e4e0cf;--panel:#fbfaf3;--raised:#efe9d6;--line:#bdb595;--line2:#d9d2b9;
+  --text:#1f281f;--muted:#4f5a47;--strong:#101a10;
+  --accent:#4b5e1f;--data:#8a6510;--raw:#7d8473;--me:#245a70;--score:#8a6510;
+  --sel:#e3ead0;--selInk:#3d4f17;--ok:#1d6a30;--bad:#a3263c;--warn:#7a5410;
+  --ok-bg:#d3e8cf;--bad-bg:#f3d3d9;--warn-bg:#efe2bf;
+  --pass-bar:#84b98a;--fail-bar:#d9909c;
+  --pink:var(--selInk);--peach:var(--score);--hero:#ebe5cf;--primary-ink:#fff;
+  --chart-bar:#a89a6c;
 }
 :root:where([data-theme="dark"]){
   color-scheme:dark;
@@ -18,6 +20,7 @@
   --sel:#2c3234;--selInk:#b7d1da;--ok:#a8e5b0;--bad:#f9a5b7;--warn:#f5d69e;
   --ok-bg:#263f36;--bad-bg:#462936;--warn-bg:#3c3525;
   --hero:#323a3c;--primary-ink:#231e10;--chart-bar:#626e71;
+  --pass-bar:#2f5a3b;--fail-bar:#5a2f3c;
 }
 
 ::selection{background:var(--raised);color:var(--strong)}

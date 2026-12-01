@@ -113,6 +113,7 @@ main{padding:18px 22px 40px;min-width:0}
 .tour-next small{display:block;margin-top:3px;font:400 14px/1.35 var(--body)}
 @media(max-width:680px){.tour-next{font-size:31px}}
 @media(max-width:480px){.tour-next{font-size:25px}}
+@media(max-width:860px){.tour-next{top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:16px;padding:8px 16px;border-radius:99px;background:rgba(0,0,0,.72);white-space:nowrap}.tour-next small{display:inline;margin:0 0 0 6px;font-size:12px}}
 body:has(.tour[open]) :is(#dutyOverview,#chartScroll,#matrix,#h-mine,#gradeFilter){scroll-margin-top:calc(var(--top) + 12px)}
 @keyframes tour-pulse{0%,100%{opacity:.28}50%{opacity:.96}}
 .welcome-grid{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px;margin-top:14px}
@@ -350,7 +351,8 @@ __DUTY_CSS__
 .ladder{position:relative;display:flex;align-items:flex-end;gap:10px;height:230px;padding:26px 6px 0;border-bottom:1px solid var(--line)}
 .rung{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
 .rung .col{width:100%;max-width:84px;border-radius:7px 7px 0 0;background:var(--raised);position:relative;transition:height .25s ease}
-.rung.pass .col{background:var(--ok-bg)}.rung.fail .col{background:var(--bad-bg)}
+.rung.pass .col{background:var(--pass-bar,var(--ok-bg))}.rung.fail .col{background:var(--fail-bar,var(--bad-bg))}
+:root:not([data-theme="dark"]) .tick.ltiles>div,:root:not([data-theme="dark"]) .blk,:root:not([data-theme="dark"]) .rail{box-shadow:0 1px 0 rgba(60,50,20,.06)}
 .rung .col b{position:absolute;top:-21px;left:0;right:0;text-align:center;font-family:var(--cute);font-weight:400;font-size:15px;color:var(--strong)}
 .rung .m{font-size:12px;color:var(--muted);padding:6px 0 4px}
 .meline{position:absolute;left:0;right:0;border-top:2px dashed var(--score);pointer-events:none}
@@ -371,7 +373,7 @@ __DUTY_CSS__
 .recs li em{font-style:normal;font-size:11px;color:var(--ok);margin-left:4px}
 .recs .note{margin-top:6px}
 @media (max-width:1180px){.tick.ltiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:860px){.ladder{gap:5px;height:200px}.rung .m{font-size:10.5px}.tick.ltiles{grid-template-columns:1fr 1fr}.tick.ltiles svg.ti{width:24px;height:24px}}
+@media (max-width:860px){.ladder{gap:5px;height:200px}.rung .m{font-size:10.5px}.tick.ltiles{grid-template-columns:1fr 1fr}.tick.ltiles>div:last-child:nth-child(odd){grid-column:1/-1}.tick.ltiles svg.ti{width:24px;height:24px}}
 </style>
 <link rel="stylesheet" href="theme.css?v=__VER__">
 </head>
